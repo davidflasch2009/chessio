@@ -8,7 +8,9 @@ const PATHS = {
   flag: 'M6 21V4M6 5h12l-2.5 4L18 13H6',
   list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
   settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4zM9 19.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z',
-  lock: 'M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z',
+  close: 'M6 6l12 12M18 6L6 18',
+  book: 'M12 7c-1.6-1.3-3.9-2-8-2v13c4.1 0 6.4.7 8 2 1.6-1.3 3.9-2 8-2V5c-4.1 0-6.4.7-8 2zM12 7v13',
+  board: 'M4 4h16v16H4zM12 4v16M4 12h16',
 } as const
 
 export type IconName = keyof typeof PATHS

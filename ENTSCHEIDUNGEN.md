@@ -19,19 +19,34 @@ Der Bauplan lässt manches offen. Hier steht, was ich gewählt habe und warum.
 - **`known`, `best` und `line` im Kurs:** Zu jedem Kurszug speichert der Kurs die schon mit Tiefe 18 bis 20 berechneten Verluste häufiger Alternativen. Die App bewertet diese Züge sofort und ohne Engine. Alle anderen rechnet Stockfish live.
 - **Abdeckung bei Zug 10:** Der Kurs endet mit dem 10. weißen Zug. Die Zeile „Zug 10“ im Bericht zählt darum bis zur neunten schwarzen Antwort.
 
+## Lernweg (Version 2)
+
+David fand Version 1 zu kompliziert: zu viel auf einmal, zu viele Menüs, schwer zu lesen. Dieser Abschnitt ersetzt
+im Bauplan die Einheiten mit Teil A und B (6.1), den Weiter-Knopf (6.6) und die Aufteilung der Bildschirme (12).
+Kursdaten, Bewertung und Lernkarten sind gleich geblieben.
+
+- **Ein Weg statt Kapiteln und Einheiten:** `src/core/path.ts` zerlegt alle Kurszüge beim Bauen in Lektionen mit höchstens drei neuen Zügen. Jeder Zug kommt genau einmal vor, und alles, was er voraussetzt, war vorher dran. Einheiten gibt es nur noch in den Kursdaten, für Wege, Pläne und die Kursprüfung.
+- **Reihenfolge:** Zuerst kommt gegen jeden dritten Zug von Schwarz das, was in mindestens 2 % aller Partien vorkommt, dann bis 0,6 %, dann der Rest, zuletzt die Zusätze. So ist man nach wenigen Lektionen auf jede Antwort vorbereitet.
+- **Ablauf einer Lektion:** Zug zeigen und gleich nachspielen, danach dieselben Züge ohne Pfeile. Was falsch war oder Hilfe brauchte, kommt am Ende noch einmal, in dieser letzten Runde nur noch nach einem falschen Zug.
+- **Bekannte Züge laufen nicht vor.** Das Brett zeigt sofort die Stellung, nur der letzte schwarze Zug bewegt sich. Wechselt die Stellung, wartet die App auf „Weiter“.
+- **Aufgaben mit Ziel:** Statt „Du bist dran“ steht dort zum Beispiel „Greif den Bauern auf f7 an“. Das Ziel entsteht in `src/core/speech.ts` nur aus dem Brett und den geprüften Aussagen des Kurses, nichts davon ist frei geschrieben.
+- **Züge in Worten:** Die App zeigt „Springer nach g5“ statt Ng5. In `content/` bleiben die Kürzel stehen, weil die Kursprüfung sie braucht. Umgewandelt wird erst bei der Anzeige.
+- **Text über dem Brett:** Ein eigenes Feld in fester Größe, damit das Brett nie verrutscht. Lange Texte werden etwas kleiner statt abgeschnitten. Die ausführliche Erklärung steht hinter „Warum?“.
+- **Geschafft** ist eine Lektion, wenn jeder ihrer Züge einmal selbst gespielt wurde. Das steht in den Lernkarten, darum gilt auch alles, was in Version 1 gelernt wurde.
+- **Bewertung für den Lernplan:** In einer Lektion zählt nur das allererste Mal. Wer sie später wiederholt und einen Fehler macht, bekommt die Stellung bald wieder.
+- **Nichts ist gesperrt.** Der Weg ist ein Vorschlag, jede Lektion lässt sich öffnen.
+- **Drei Bereiche:** Lernen, Üben, Spielen. Ab fünf fälligen Stellungen erinnert „Lernen“ ans Wiederholen.
+- **Gemischt** nimmt Kapitel, aus denen schon ein Zug selbst gespielt wurde, und darin nur gelernte Stellungen. Die echten Anteile werden auf diese Auswahl hochgerechnet.
+- **Alte Einheiten im Speicher** bleiben liegen, werden aber nicht mehr gelesen. Backups aus Version 1 lassen sich weiter einspielen.
+
 ## Training
 
 - **Rot-Suche am Handy:** Der gespielte und der beste Zug werden in einer Suche verglichen. Der beste Zug steht im Kurs, darum reicht eine Suche.
-- **Teil B beginnt nach 3.Bc4,** sobald die drei Anfangszüge einmal selbst gespielt wurden. In der ersten Einheit spielt man ab Zug 1.
-- **„Angefangen“** ist eine Einheit erst nach dem ersten eigenen Zug. Nur hineinschauen blockiert den Weiter-Knopf nicht.
 - **Farbe häufiger Züge:** Steht der Verlust eines Zugs schon in den Kursdaten (Tiefe 18 bis 20), gilt diese Bewertung. Die schnellere Suche am Handy liefert dann nur noch die Begründung.
 - **Begründung bei Rot:** Gleichwertige Tausche heben sich auf, sonst hieße ein Damentausch „Du verlierst deine Dame“. Liegt Weiß schon Material zurück, heißt ein verpasster Gewinn „zurückgewinnen“. Steht Schwarz danach klar auf Gewinn, sagt der Ersatztext das auch.
 - **Wiederholen zählt sofort:** Eine richtig beantwortete Stellung ist erledigt, auch wenn man direkt danach aufhört.
-- **Blau, dann Rot an derselben Stellung:** Es zählt das erste Ergebnis (Hard). Die Einheit gilt wegen Rot trotzdem nicht als geschafft.
-- **Nächste neue Einheit:** Der Weiter-Knopf nimmt die häufigste noch offene Variante aus allen Hauptkapiteln, danach die offenen Zusatzkapitel. So ist man am schnellsten auf echte Partien vorbereitet.
 - **Wiederholen, rote Stellungen:** Sind weniger als 3 andere fällig, füllt die App mit den Stellungen auf, die als Nächstes fällig wären.
-- **Gemischt** nimmt Kapitel mit mindestens einer geschafften Einheit und darin nur Stellungen, die schon gelernt sind. Die echten Anteile werden auf diese Auswahl hochgerechnet.
-- **Zusatzkapitel in „Gemischt“:** Passt ein schwarzer Zug zu mehreren Kapiteln, teilen sie sich seinen Anteil. Der Titel zeigt, welches Kapitel gerade dran ist.
+- **Zusatzkapitel in „Gemischt“:** Passt ein schwarzer Zug zu mehreren Kapiteln, teilen sie sich seinen Anteil.
 - **FSRS:** Version 7 mit den Standardwerten von `ts-fsrs`, Zielwert 90 %, ohne Zufall in den Abständen.
 
 ## Aussehen
@@ -41,12 +56,11 @@ Der Bauplan lässt manches offen. Hier steht, was ich gewählt habe und warum.
 - **Figuren:** Merida, wie David es wollte. Die Lichess-Fassung hat einen Verlauf, der ist entfernt (`src/ui/pieces/`). Lizenz GPL-2.0-or-later, das passt zu GPL-3.0-or-later.
 - **Brett 16 px schmaler als der Bildschirm auf jeder Seite:** Dort stehen Buchstaben und Zahlen, sonst verdecken die Figuren sie. Ein Feld ist auf dem iPhone 14 immer noch 44 px groß.
 - **Mögliche Züge:** Eine gewählte Figur zeigt alle erlaubten Felder, auch im Lernteil. Dort geht ein anderer Zug als der gezeigte einfach zurück.
-- **Startseite:** Die große Karte zeigt, was „Weiter“ öffnet. Kapitel haben ein Bild ihrer typischen Stellung. Einheiten mit gleichem Anfang stehen in einer Gruppe.
 - **Klänge** erzeugt die App selbst, ohne Audiodateien. Züge klingen nach Holz.
 
 ## Partien
 
-- **Testpartie:** Alle Kapitel zählen als Kurs, auch gesperrte Zusatzkapitel. Weicht man ab, nennt die Auswertung den Zug aus dem Hauptkapitel.
+- **Ganze Partie:** Alle Kapitel zählen als Kurs, auch die Zusätze. Weicht man ab, nennt die Auswertung den Zug aus dem Hauptkapitel.
 - **„Bald wieder“** macht die Karte sofort fällig, ohne den Lernstand zu löschen. Das gilt nur für Stellungen, die man schon gelernt hat.
 - **Auch eine blaue Abweichung** kommt bald wieder. Der Plan unterscheidet hier nicht, und der Kurszug soll sitzen.
 - **Import, Zugfolge:** Eine Partie gilt als Italienisch, wenn die Stellung nach 3.Bc4 irgendwann in den ersten sechs Zügen entsteht, egal in welcher Reihenfolge.

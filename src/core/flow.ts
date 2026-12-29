@@ -1,6 +1,6 @@
 import { Chess } from 'chess.js'
-import { posKey, sideToMove, START_FEN, type PosKey, type Side } from './chess'
-import type { Chapter, CourseIndex, CourseNode, Reply, Unit } from './course'
+import { posKey, sideToMove, START_FEN, type PosKey } from './chess'
+import type { CourseIndex, CourseNode, Lesson, LessonLine, Reply } from './course'
 import type { AttemptState } from './learning'
 import { pickWeighted, type Rng } from './random'
 
@@ -13,7 +13,7 @@ export type FlowStep =
 
 /** Gemeinsame Grundlage: eine Zugfolge ab Zug 1 mit aktueller Stellung. */
 export abstract class Flow {
-  abstract readonly mode: 'unit' | 'review' | 'mixed'
+  abstract readonly mode: 'lesson' | 'review' | 'mixed'
   protected readonly chess = new Chess(START_FEN)
   protected played: string[] = []
 
@@ -44,10 +44,6 @@ export abstract class Flow {
     return this.played
   }
 
-  get chapter(): Chapter | undefined {
-    return this.index.chapter(this.chapterId)
-  }
-
   protected get myTurn(): boolean {
     return sideToMove(this.key) === this.index.course.side
   }
@@ -64,88 +60,110 @@ export abstract class Flow {
   }
 }
 
-export type UnitPart = 'learn' | 'play'
+/** Erst zeigen, dann selbst spielen, dann alles noch einmal, was nicht geklappt hat. */
+export type LessonPhase = 'teach' | 'play' | 'redo'
 
-export interface UnitSnapshot {
-  unitId: string
-  part: UnitPart
-  position: number
-  /** Bis hierhin laufen die Züge von selbst. */
-  autoUntil: number
-  /** Teil B bisher ohne Rot und ohne Hinweis. */
-  clean: boolean
+export interface LessonSnapshot {
+  lessonId: string
+  phase: LessonPhase
+  /** Nummern der Züge, die in dieser Runde noch kommen. Der erste ist gerade dran. */
+  todo: number[]
+  /** Züge, die danach noch einmal kommen. */
+  redo: number[]
   attempt: AttemptState | null
 }
 
-export class UnitFlow extends Flow {
-  readonly mode = 'unit'
-  readonly unit: Unit
-  readonly part: UnitPart
-  readonly autoUntil: number
+/** Eine Lektion: höchstens drei neue Züge, jeder zuerst gezeigt und dann selbst gespielt. */
+export class LessonFlow extends Flow {
+  readonly mode = 'lesson'
+  readonly tasks: readonly { line: LessonLine; ply: number }[]
+  phase: LessonPhase
+  private todo: number[]
+  private redo: number[]
 
-  constructor(index: CourseIndex, snapshot: UnitSnapshot) {
-    const found = index.unit(snapshot.unitId)
-    if (!found) throw new Error(`Einheit ${snapshot.unitId} gibt es nicht`)
-    super(index, found.chapter.id)
-    this.unit = found.unit
-    this.part = snapshot.part
-    this.autoUntil = snapshot.autoUntil
-    for (const san of found.unit.moves.slice(0, snapshot.position)) this.push(san)
+  constructor(
+    index: CourseIndex,
+    readonly lesson: Lesson,
+    snapshot?: LessonSnapshot,
+  ) {
+    super(index, lesson.lines[0]!.chapterId)
+    this.tasks = lesson.lines.flatMap((line) => line.cards.map((_, i) => ({ line, ply: line.from + 2 * i })))
+    const known = (list: number[]) => list.filter((n) => n in this.tasks)
+    this.phase = snapshot?.phase ?? 'teach'
+    this.todo = snapshot ? known(snapshot.todo) : this.all()
+    this.redo = known(snapshot?.redo ?? [])
   }
 
   step(): FlowStep {
-    const position = this.played.length
-    const san = this.unit.moves[position]
-    if (!san) return { kind: 'finished' }
-    const fast = position < this.autoUntil
-    if (!this.myTurn || fast) return { kind: 'auto', san, fast }
-    if (this.part === 'play') return this.ask()
-    const node = this.index.node(this.chapterId, this.key)!
-    return { kind: 'teach', san, node, cardId: this.index.cardId(this.chapterId, this.key) }
+    const task = this.tasks[this.todo[0] ?? -1]
+    if (!task) return { kind: 'finished' }
+    if (this.nextIsElsewhere) this.place(task.line, task.ply)
+    if (this.played.length < task.ply) return { kind: 'auto', san: task.line.moves[this.played.length]!, fast: false }
+    const ask = this.ask()
+    return this.phase === 'teach' && ask.kind === 'ask' ? { ...ask, kind: 'teach', san: ask.node.move!.san } : ask
   }
-}
 
-/** Beginn einer Einheit: Teil A ab der ersten neuen Stellung, sonst gleich Teil B. */
-export function startUnit(
-  index: CourseIndex,
-  unitId: string,
-  cards: { has(id: string): boolean; rated(id: string): boolean },
-  options: { skipLearning?: boolean } = {},
-): UnitSnapshot {
-  const { unit, chapter } = index.unit(unitId)!
-  const chess = new Chess(START_FEN)
-  let firstNew = -1
-  unit.moves.forEach((san, i) => {
-    const key = posKey(chess.fen())
-    const own = sideToMove(key) === index.course.side
-    if (firstNew < 0 && own && !cards.has(index.cardId(chapter.id, key))) firstNew = i
-    chess.move(san)
-  })
-  const learn = firstNew >= 0 && !options.skipLearning
-  return {
-    unitId,
-    part: learn ? 'learn' : 'play',
-    position: 0,
-    autoUntil: learn ? firstNew : playStart(index, cards),
-    clean: true,
-    attempt: null,
+  override advance(): void {
+    const own = this.step().kind !== 'auto'
+    super.advance()
+    if (own) this.todo.shift()
   }
-}
 
-/** Teil B beginnt nach den Anfangszügen, sobald diese einmal selbst gespielt wurden. */
-export function playStart(index: CourseIndex, cards: { rated(id: string): boolean }): number {
-  const known = index.startKeys
-    .filter((key) => index.course.startNodes[key]?.move)
-    .every((key) => cards.rated(index.cardId('', key)))
-  return known ? index.course.startMoves.length : 0
-}
+  /** Geht es mit einer anderen Stellung weiter als der auf dem Brett? */
+  get nextIsElsewhere(): boolean {
+    const task = this.tasks[this.todo[0] ?? -1]
+    if (!task) return false
+    const { line, ply } = task
+    const fits = this.played.length === ply || this.played.length === ply - 1
+    return !fits || this.played.some((san, i) => line.moves[i] !== san)
+  }
 
-/** Hat der Spieler schon etwas getan? Der automatisch gespielte Weg allein zählt nicht. */
-export function hasOwnMove(snapshot: UnitSnapshot, side: Side): boolean {
-  if (snapshot.attempt) return true
-  const own = side === 'white' ? 0 : 1
-  const first = snapshot.autoUntil + (snapshot.autoUntil % 2 === own ? 0 : 1)
-  return snapshot.position > first
+  /** Der aktuelle Zug kommt am Ende noch einmal. */
+  again(): void {
+    const task = this.todo[0]
+    if (task !== undefined && !this.redo.includes(task)) this.redo.push(task)
+  }
+
+  /** So viele Züge kommen noch einmal, wenn diese Runde zu Ende ist. */
+  get missed(): number {
+    return this.redo.length
+  }
+
+  /** Beginnt die nächste Runde. Gibt false zurück, wenn die Lektion geschafft ist. */
+  nextPhase(): boolean {
+    if (this.phase === 'teach') {
+      this.phase = 'play'
+      this.todo = this.all()
+      return true
+    }
+    if (!this.redo.length) return false
+    this.phase = 'redo'
+    this.todo = this.redo
+    this.redo = []
+    return true
+  }
+
+  /** Erledigte Schritte. Jeder Zug zählt zweimal: gezeigt und selbst richtig gespielt. */
+  get done(): number {
+    const count = this.tasks.length
+    return this.phase === 'teach' ? count - this.todo.length : 2 * count - this.todo.length - this.redo.length
+  }
+
+  snapshot(attempt: AttemptState | null): LessonSnapshot {
+    return { lessonId: this.lesson.id, phase: this.phase, todo: [...this.todo], redo: [...this.redo], attempt }
+  }
+
+  private all(): number[] {
+    return this.tasks.map((_, i) => i)
+  }
+
+  /** Stellt die Stellung vor den letzten Zug des Gegners. Nur der wird noch gezeigt. */
+  private place(line: LessonLine, ply: number): void {
+    this.chess.reset()
+    this.played = []
+    this.chapterId = line.chapterId
+    for (const san of line.moves.slice(0, Math.max(0, ply - 1))) this.push(san)
+  }
 }
 
 export interface ReviewSnapshot {

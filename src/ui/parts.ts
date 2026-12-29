@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js'
 import type { Side } from '../core/chess'
-import type { Chapter, CourseNode } from '../core/course'
+import type { CourseMove } from '../core/course'
+import { plainText, sayMove } from '../core/speech'
 import { lineText } from '../core/texts'
 import type { App } from './app'
 import { button, h, openDialog, toast } from './dom'
@@ -26,9 +27,17 @@ export function iconButton(name: IconName, label: string, onclick: () => void, p
 
 const ROLES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' } as const
 
-/** Kleines Standbild einer Stellung, nur zum Anschauen. */
-export function miniBoard(fen: string, side: Side): HTMLElement {
+/** Kleines Standbild einer Stellung, nur zum Anschauen. `marked` hebt Felder hervor, zum Beispiel den letzten Zug. */
+export function miniBoard(fen: string, side: Side, marked: readonly string[] = []): HTMLElement {
   const board = h('span', { class: 'mini-board', 'aria-hidden': 'true' })
+  for (const square of marked) {
+    const x = square.charCodeAt(0) - 97
+    const y = 8 - Number(square[1])
+    const mark = h('span', { class: 'mini-mark' })
+    mark.style.left = `${12.5 * (side === 'white' ? x : 7 - x)}%`
+    mark.style.top = `${12.5 * (side === 'white' ? y : 7 - y)}%`
+    board.append(mark)
+  }
   new Chess(fen).board().forEach((row, y) =>
     row.forEach((square, x) => {
       if (!square) return
@@ -100,21 +109,28 @@ export function explanation(
     row.append(toggle)
   }
   const shown = [text.short, text.more].filter(Boolean).join('\n')
-  row.append(
-    h(
-      'button',
-      { type: 'button', class: 'text-button quiet', onclick: () => reportDialog(app, context, shown) },
-      'Stimmt nicht',
-    ),
-  )
+  row.append(reportButton(app, context, shown))
   element.append(row)
   return element
 }
 
-export function nodeExplanation(app: App, context: ExplanationContext, node: CourseNode, label?: string): HTMLElement {
-  const move = node.move!
-  return explanation(app, context, { ...(label ? { label } : {}), short: move.short, more: move.more })
+/** „Warum?“: die ausführliche Begründung zu einem Kurszug. */
+export function whyDialog(app: App, context: ExplanationContext, move: CourseMove): void {
+  const paragraphs = [move.short, move.more].map(plainText)
+  openDialog(sayMove(context.fen, move.san), (close) => [
+    ...paragraphs.map((text) => h('p', { class: 'reading' }, text)),
+    h(
+      'div',
+      { class: 'buttons' },
+      reportButton(app, context, paragraphs.join('\n'), close),
+      button('Verstanden', close, { class: 'primary' }),
+    ),
+  ])
 }
+
+/** Unauffälliger Knopf unter jeder Erklärung. */
+export const reportButton = (app: App, context: ExplanationContext, shown: string, before: () => void = () => undefined): HTMLButtonElement =>
+  h('button', { type: 'button', class: 'text-button quiet', onclick: () => (before(), reportDialog(app, context, shown)) }, 'Stimmt nicht')
 
 function reportDialog(app: App, context: ExplanationContext, shownText: string): void {
   openDialog('Stimmt hier etwas nicht?', (close) => {
@@ -163,17 +179,35 @@ export async function copyText(text: string): Promise<void> {
 
 export const pathText = (path: readonly string[]) => lineText([...path])
 
-/** Fortschritt im Kapitel. Der Balken wächst sichtbar vom alten auf den neuen Stand. */
-export function chapterProgress(chapter: Chapter, before: number, now: number): HTMLElement {
-  const width = (passed: number) => `${(100 * passed) / chapter.units.length}%`
-  const fill = h('span', { class: 'bar-fill' })
-  fill.style.width = width(before)
-  if (now !== before) requestAnimationFrame(() => requestAnimationFrame(() => (fill.style.width = width(now))))
-  return h(
-    'div',
-    { class: 'chapter-progress' },
-    h('span', {}, chapter.title),
-    h('span', {}, `${now} von ${chapter.units.length} geschafft`),
-    h('span', { class: 'bar', role: 'presentation' }, fill),
+export type Tab = 'lernen' | 'ueben' | 'spielen'
+
+const TABS: { id: Tab; label: string; icon: IconName; hash: string }[] = [
+  { id: 'lernen', label: 'Lernen', icon: 'book', hash: '#/' },
+  { id: 'ueben', label: 'Üben', icon: 'repeat', hash: '#/training' },
+  { id: 'spielen', label: 'Spielen', icon: 'flag', hash: '#/spielen' },
+]
+
+/** Leiste unten mit den drei Bereichen der App. */
+export const tabBar = (app: App, current: Tab): HTMLElement =>
+  h(
+    'nav',
+    { class: 'tabs', 'aria-label': 'Bereiche' },
+    ...TABS.map((tab) =>
+      h(
+        'button',
+        { type: 'button', 'aria-current': tab.id === current ? 'page' : undefined, onclick: () => app.go(tab.hash) },
+        icon(tab.icon),
+        h('span', {}, tab.label),
+      ),
+    ),
   )
-}
+
+/** Große Zeile mit Symbol, Titel und einem Satz dazu. */
+export const choice = (name: IconName, title: string, detail: string, onclick: () => void, disabled = false): HTMLElement =>
+  h(
+    'button',
+    { type: 'button', class: 'choice', disabled, onclick },
+    icon(name),
+    h('span', { class: 'choice-text' }, h('span', { class: 'choice-title' }, title), h('span', { class: 'choice-detail' }, detail)),
+    icon('next'),
+  )

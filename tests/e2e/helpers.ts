@@ -2,20 +2,17 @@ import { readFileSync } from 'node:fs'
 import { expect, type Page } from '@playwright/test'
 import { Chess, type Move } from 'chess.js'
 import { posKey, START_FEN } from '../../src/core/chess'
-import { CourseIndex, type Course } from '../../src/core/course'
-import { newCard, type StoredCard } from '../../src/core/learning'
+import { CourseIndex, type Course, type Lesson } from '../../src/core/course'
+import { newCard, Scheduler, type StoredCard } from '../../src/core/learning'
 import { defaultSettings, emptySessions, type AppData } from '../../src/core/state'
 import { createBackup } from '../../src/storage/backup'
 
 export const course = JSON.parse(readFileSync('src/course.json', 'utf8')) as Course
 export const index = new CourseIndex(course)
-export const unitUrl = (id: string) => `#/einheit/${encodeURIComponent(id)}`
+export const lessonUrl = (lesson: Lesson) => `#/lektion/${encodeURIComponent(lesson.id)}`
 
-/** Häufigste Einheit des Hauptkurses, dieselbe, die der Weiter-Knopf zuerst nimmt. */
-export const firstUnit = course.chapters
-  .filter((c) => !c.bonus)
-  .flatMap((chapter) => chapter.units.map((unit) => ({ chapter, unit })))
-  .sort((a, b) => b.unit.reach - a.unit.reach)[0]!
+/** Die ersten beiden Lektionen: die Anfangszüge und die häufigste Antwort danach. */
+export const [startLesson, secondLesson] = index.lessons as [Lesson, Lesson]
 
 export async function open(page: Page, hash = '#/'): Promise<void> {
   await page.goto(`./${hash}`)
@@ -73,23 +70,25 @@ export async function waitFor(page: Page, moves: string[], count: number): Promi
     .toBe(posKey(fenAt(moves, count)))
 }
 
-/** Spielt Teil A einer Einheit vollständig nach. */
-export async function learn(page: Page, moves: string[]): Promise<void> {
-  for (let i = 0; i < moves.length; i += 2) {
-    await waitFor(page, moves, i)
-    await expect(status(page)).toContainText('Spiel ')
-    await play(page, moves[i]!, i % 4 === 0 ? 'tap' : 'drag')
-  }
-  await expect(page.getByRole('button', { name: 'Selbst spielen' })).toBeVisible()
+/** Die neuen Züge einer Lektion mit dem Weg dorthin. */
+export const tasks = (lesson: Lesson) =>
+  lesson.lines.flatMap(({ chapterId, moves, from, cards }) => cards.map((_, i) => ({ chapterId, moves, ply: from + 2 * i })))
+
+/** Wartet, bis die Aufgabe da ist, und spielt den Kurszug. Tippt danach auf „Weiter“, falls die Stellung wechselt. */
+export async function solve(page: Page, { moves, ply }: { moves: string[]; ply: number }, how: 'tap' | 'drag' = 'tap'): Promise<void> {
+  await waitFor(page, moves, ply)
+  await expect(page.getByRole('button', { name: /^(Warum\?|Hilfe)$/ })).toBeVisible()
+  await play(page, moves[ply]!, how)
+  await expect(status(page)).toContainText(/Genau|Richtig/)
 }
 
-/** Spielt Teil B ab dem Halbzug `from` fehlerfrei zu Ende. */
-export async function playUnit(page: Page, moves: string[], from: number): Promise<void> {
-  for (let i = from; i < moves.length; i += 2) {
-    await waitFor(page, moves, i)
-    await expect(status(page)).toContainText(/dran|noch einmal|Figur|Zug/)
-    await play(page, moves[i]!)
-    await waitFor(page, moves, i + 1)
+/** Alle Züge einer Runde nacheinander. */
+export async function solveAll(page: Page, lesson: Lesson): Promise<void> {
+  const list = tasks(lesson)
+  for (const [i, task] of list.entries()) {
+    await solve(page, task, i % 2 ? 'drag' : 'tap')
+    const next = list[i + 1]
+    if (next && next.moves !== task.moves) await page.getByRole('button', { name: 'Weiter', exact: true }).click()
   }
 }
 
@@ -99,7 +98,6 @@ export function state(change: Partial<AppData> = {}): AppData {
     settings: { ...defaultSettings(Date.now()), sound: false },
     sessions: emptySessions(),
     cards: [],
-    units: [],
     reports: [],
     games: [],
     ...change,
@@ -117,9 +115,12 @@ export async function restore(page: Page, data: AppData): Promise<void> {
   await expect(page.locator('.home-header')).toBeVisible()
 }
 
+/** Lernstand nach einmal „richtig“, damit die Karte als selbst gespielt gilt. */
+const memory: StoredCard['memory'] = (await Scheduler.create()).rate(newCard('x', 'x', 'x', 'e4'), 'good', Date.now()).memory
+
 /** Gelernte Karte einer Kursstellung, fällig seit `dueAgo` Millisekunden. */
 export function card(chapterId: string, path: string[], dueAgo: number): StoredCard {
   const key = posKey(fenAt(path, path.length))
   const id = index.cardId(chapterId, key)
-  return { ...newCard(id, id.slice(0, id.indexOf('|')), key, index.node(chapterId, key)!.move!.san), due: Date.now() - dueAgo }
+  return { ...newCard(id, id.slice(0, id.indexOf('|')), key, index.node(chapterId, key)!.move!.san), due: Date.now() - dueAgo, memory }
 }

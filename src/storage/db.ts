@@ -1,7 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction, type StoreNames } from 'idb'
 import type { Grade } from '../core/grading'
 import type { StoredCard } from '../core/learning'
-import type { UnitProgress } from '../core/progress'
 import type { Report } from '../core/reports'
 import {
   defaultSettings,
@@ -15,7 +14,8 @@ import {
 interface ChessioDb extends DBSchema {
   meta: { key: string; value: { key: 'settings'; value: Settings } | { key: 'sessions'; value: Sessions } }
   cards: { key: string; value: StoredCard }
-  units: { key: string; value: UnitProgress }
+  /** Stand aus Version 1. Wird nicht mehr gelesen, der Fortschritt steht in den Karten. */
+  units: { key: string; value: { id: string } }
   reports: { key: string; value: Report }
   games: { key: string; value: GameRecord }
   grades: { key: string; value: { id: string; grade: Grade } }
@@ -39,7 +39,7 @@ const MIGRATIONS: Migration[] = [
 export const DB_VERSION = MIGRATIONS.length
 
 type Db = IDBPDatabase<ChessioDb>
-const STORES = ['meta', 'cards', 'units', 'reports', 'games'] as const
+const STORES = ['meta', 'cards', 'reports', 'games'] as const
 
 const connect = (name: string): Promise<Db> =>
   openDB<ChessioDb>(name, DB_VERSION, {
@@ -60,7 +60,6 @@ async function overwrite(db: Db, data: AppData): Promise<void> {
     jobs.push(tx.objectStore('meta').put({ key: 'settings', value: data.settings }))
     jobs.push(tx.objectStore('meta').put({ key: 'sessions', value: data.sessions }))
     for (const card of data.cards) jobs.push(tx.objectStore('cards').put(card))
-    for (const unit of data.units) jobs.push(tx.objectStore('units').put(unit))
     for (const report of data.reports) jobs.push(tx.objectStore('reports').put(report))
     for (const game of data.games) jobs.push(tx.objectStore('games').put(game))
     await Promise.all([...jobs, tx.done])
@@ -85,7 +84,6 @@ export class Store {
   settings: Settings
   sessions: Sessions = emptySessions()
   readonly cards = new Map<string, StoredCard>()
-  readonly units = new Map<string, UnitProgress>()
   readonly reports = new Map<string, Report>()
   readonly games = new Map<string, GameRecord>()
   readonly grades = new Map<string, Grade>()
@@ -110,10 +108,9 @@ export class Store {
 
   private async load(): Promise<void> {
     const { db } = this
-    const [meta, cards, units, reports, games, grades] = await Promise.all([
+    const [meta, cards, reports, games, grades] = await Promise.all([
       db.getAll('meta'),
       db.getAll('cards'),
-      db.getAll('units'),
       db.getAll('reports'),
       db.getAll('games'),
       db.getAll('grades'),
@@ -124,7 +121,6 @@ export class Store {
     }
     if (!meta.some((m) => m.key === 'settings')) this.saveSettings({})
     for (const card of cards) this.cards.set(card.id, card)
-    for (const unit of units) this.units.set(unit.id, unit)
     for (const report of reports) this.reports.set(report.id, report)
     for (const game of games) this.games.set(game.id, game)
     for (const { id, grade } of grades) this.grades.set(id, grade)
@@ -194,11 +190,6 @@ export class Store {
     this.write((db) => db.delete('cards', id))
   }
 
-  saveUnit(unit: UnitProgress): void {
-    this.units.set(unit.id, unit)
-    this.write((db) => db.put('units', unit))
-  }
-
   saveReport(report: Report): void {
     this.reports.set(report.id, report)
     this.write((db) => db.put('reports', report))
@@ -225,7 +216,6 @@ export class Store {
       settings: this.settings,
       sessions: this.sessions,
       cards: [...this.cards.values()],
-      units: [...this.units.values()],
       reports: [...this.reports.values()],
       games: [...this.games.values()],
     })
@@ -252,7 +242,6 @@ export class Store {
       for (const item of items) map.set(item.id, item)
     }
     refill(this.cards, data.cards)
-    refill(this.units, data.units)
     refill(this.reports, data.reports)
     refill(this.games, data.games)
   }

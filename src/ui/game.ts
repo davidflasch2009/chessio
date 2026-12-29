@@ -1,13 +1,15 @@
 import { Chess } from 'chess.js'
 import { botDelay, BOT_LEVELS, chooseBotMove, pickBookMove, type BotLevel } from '../core/bot'
 import { START_FEN } from '../core/chess'
+import type { Lesson } from '../core/course'
+import { fenAfter } from '../core/path'
 import type { BotGame } from '../core/state'
 import { lineText, sideName } from '../core/texts'
 import { bookReplies } from '../core/trace'
 import type { App, Screen } from './app'
 import { ANIMATION_S, Board } from './board'
 import { button, confirmDialog, h, sleep } from './dom'
-import { header, segmented } from './parts'
+import { header, miniBoard, segmented } from './parts'
 
 export const levelChoice = (app: App) =>
   segmented(
@@ -17,19 +19,21 @@ export const levelChoice = (app: App) =>
     (botLevel: BotLevel) => app.store.saveSettings({ botLevel }),
   )
 
+/** Züge bis zum Ende der ersten Zugfolge einer Lektion. */
+export const endOf = (lesson: Lesson): readonly string[] => lesson.lines[0]!.moves
+
 /** Auswahl der Bot-Stufe vor einer Partie. */
 export class GameSetupScreen implements Screen {
   readonly element: HTMLElement
 
-  constructor(app: App, unitId: string | null) {
-    const unit = unitId ? app.index.unit(unitId) : undefined
-    const back = unit ? `#/kapitel/${unit.chapter.id}` : '#/'
+  /** Mit `lesson` geht es in der Stellung los, mit der diese Lektion endet. */
+  constructor(app: App, lesson: Lesson | null) {
     const running = app.store.sessions.game
     const start = () => {
-      const moves = unit ? [...unit.unit.moves] : []
+      const moves = lesson ? [...endOf(lesson)] : []
       app.store.saveSession('game', {
         id: crypto.randomUUID(),
-        mode: unit ? 'free' : 'test',
+        mode: lesson ? 'free' : 'test',
         level: app.store.settings.botLevel,
         startedAt: Date.now(),
         moves,
@@ -41,17 +45,18 @@ export class GameSetupScreen implements Screen {
     this.element = h(
       'main',
       { class: 'screen page' },
-      header(unit ? 'Gegen Bot weiterspielen' : 'Testpartie', () => app.go(back)),
+      header(lesson ? 'Ab gelernter Stellung' : 'Ganze Partie', () => app.go(lesson ? '#/stellungen' : '#/spielen')),
       h(
         'div',
         { class: 'content' },
         h(
           'p',
           {},
-          unit
-            ? 'Du spielst ab dem Ende der Variante bis zum Schluss. Züge zurücknehmen ist erlaubt.'
+          lesson
+            ? 'Du spielst dort weiter, wo die Lektion aufhört. Züge zurücknehmen ist erlaubt.'
             : `Eine ganze Partie mit ${sideName(app.index.course.side)}, ohne Hilfe. Danach siehst du, wie weit du im Kurs warst und was deine gröbsten Fehler waren.`,
         ),
+        lesson && h('div', { class: 'setup-board' }, miniBoard(fenAfter(endOf(lesson)), app.index.course.side)),
         h('h2', {}, 'Stärke des Bots'),
         levelChoice(app),
         running && h('p', { class: 'soft' }, 'Du hast noch eine offene Partie. Eine neue Partie ersetzt sie.'),
@@ -83,8 +88,7 @@ export class GameScreen implements Screen {
     this.element = h(
       'main',
       { class: 'screen board-screen' },
-      header(game.mode === 'test' ? 'Testpartie' : 'Gegen Bot', () => app.go('#/')),
-      h('div', { class: 'progress empty' }),
+      header(game.mode === 'test' ? 'Ganze Partie' : 'Gegen den Bot', () => app.go('#/spielen')),
       this.board.element,
       h('section', { class: 'panel' }, this.status, h('div', { class: 'panel-body' }, this.list)),
       this.actions,
@@ -221,7 +225,7 @@ export class GameScreen implements Screen {
     this.actions.replaceChildren(
       button('Fertig', () => {
         this.app.store.saveSession('game', null)
-        this.app.go('#/')
+        this.app.go('#/spielen')
       }, { class: 'primary wide' }),
     )
   }

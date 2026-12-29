@@ -9,6 +9,33 @@ export interface Course {
   /** Erklärte Stellungen vor dem ersten Kapitel (1.e4, 2.Nf3, 3.Bc4). Gelten für alle Kapitel. */
   startNodes: Record<PosKey, CourseNode>
   chapters: Chapter[]
+  /** Der Lernweg: alle eigenen Züge in kleinen Lektionen, das Wichtigste zuerst. */
+  stages: Stage[]
+}
+
+export interface Stage {
+  id: string
+  /** Überschrift, unter der die Stufe steht. */
+  part: string
+  title: string
+  lessons: Lesson[]
+}
+
+/** Kleine Lektion mit höchstens drei neuen Zügen. */
+export interface Lesson {
+  id: string
+  title: string
+  detail: string
+  lines: LessonLine[]
+}
+
+/** Eine Zugfolge ab Zug 1. Alle eigenen Züge ab Halbzug `from` sind neu. */
+export interface LessonLine {
+  chapterId: string
+  moves: string[]
+  from: number
+  /** Karten der neuen Züge, in Reihenfolge. */
+  cards: string[]
 }
 
 export interface Chapter {
@@ -103,6 +130,7 @@ export class CourseIndex {
   readonly rootFen: string
   private readonly chapterById: Map<string, Chapter>
   private readonly unitById = new Map<string, { chapter: Chapter; unit: Unit }>()
+  private readonly lessonById: Map<string, Lesson>
   private readonly pathsByChapter = new Map<string, Map<PosKey, string[]>>()
 
   constructor(readonly course: Course) {
@@ -118,10 +146,20 @@ export class CourseIndex {
     for (const chapter of course.chapters) {
       for (const unit of chapter.units) this.unitById.set(unit.id, { chapter, unit })
     }
+    this.lessonById = new Map(course.stages.flatMap((s) => s.lessons).map((l) => [l.id, l]))
   }
 
   chapter(id: string): Chapter | undefined {
     return this.chapterById.get(id)
+  }
+
+  /** Alle Lektionen in der Reihenfolge des Lernwegs. */
+  get lessons(): Lesson[] {
+    return [...this.lessonById.values()]
+  }
+
+  lesson(id: string): Lesson | undefined {
+    return this.lessonById.get(id)
   }
 
   unit(id: string): { chapter: Chapter; unit: Unit } | undefined {

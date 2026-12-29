@@ -1,17 +1,17 @@
 import { expect, test } from '@playwright/test'
 import { Chess } from 'chess.js'
-import { board, fen, index, open, play, status } from './helpers'
+import { board, card, fen, index, open, play, restore, state, status, tasks } from './helpers'
 
-test('Testpartie zeigt keinerlei Hilfe und liefert danach eine Auswertung', async ({ page }) => {
-  await open(page)
-  await page.getByRole('button', { name: 'Testpartie' }).click()
+test('Ganze Partie zeigt keinerlei Hilfe und liefert danach eine Auswertung', async ({ page }) => {
+  await open(page, '#/spielen')
+  await page.getByRole('button', { name: /^Ganze Partie/ }).click()
   await expect(page.getByRole('radio', { name: 'Leicht' })).toHaveAttribute('aria-checked', 'true')
   await page.getByRole('radio', { name: 'Mittel' }).click()
   await page.getByRole('button', { name: 'Partie starten' }).click()
 
   const noHelp = async () => {
-    await expect(page.getByRole('button', { name: /Hinweis|Zurücknehmen|^Zurück$/ })).toHaveCount(0)
-    await expect(page.locator('.explanation, square[class*="mark-"], .cg-shapes g > *')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /Hilfe|Warum|Zurücknehmen/ })).toHaveCount(0)
+    await expect(page.locator('.explanation, .card, square[class*="mark-"], .cg-shapes g > *')).toHaveCount(0)
     await expect(status(page)).not.toHaveClass(/status-(green|blue|red)/)
   }
   for (const san of ['e4', 'Nf3', 'Bc4']) {
@@ -46,17 +46,21 @@ test('Testpartie zeigt keinerlei Hilfe und liefert danach eine Auswertung', asyn
   await page.getByRole('button', { name: 'Auswertung ansehen' }).click()
 
   await expect(page.locator('h1')).toHaveText('Auswertung')
-  await expect(page.locator('.panel')).toContainText('Bis Zug 3 warst du im Kurs. Mit 4.a3 bist du vom Kurs abgewichen.')
-  await expect(page.locator('.explanation-label')).toContainText('Kurszug: 4.')
+  await expect(page.locator('.panel')).toContainText('Bis Zug 3 warst du im Kurs. Mit „Bauer nach a3“ (Zug 4) bist du vom Kurs abgewichen.')
+  await expect(page.locator('.explanation-label')).toContainText('Kurszug: ')
   await expect(page.locator('.panel h2')).toHaveText(/Deine gröbsten Fehler|Keine groben Fehler/, { timeout: 60_000 })
   await page.getByRole('button', { name: 'Diese Stellung üben' }).click()
-  await expect(page.locator('h1')).toHaveText('Stellung üben')
-  await expect(status(page)).toContainText('Du bist dran')
+  await expect(page.getByRole('main', { name: 'Stellung üben' })).toBeVisible()
+  await expect(page.locator('.card')).toContainText('Was spielst du?')
 })
 
 test('Gegen den Bot weiterspielen, mit Zurücknehmen', async ({ page }) => {
-  const unit = index.chapter('ruhig')!.units[0]!
-  await open(page, `#/bot/${encodeURIComponent(unit.id)}`)
+  const lesson = index.lessons.find((l) => l.lines[0]!.chapterId === 'ruhig')!
+  const cards = tasks(lesson).map((t) => card(t.chapterId, t.moves.slice(0, t.ply), -86_400_000))
+  await restore(page, state({ cards }))
+  await page.getByRole('button', { name: 'Spielen' }).click()
+  await page.getByRole('button', { name: /^Ab gelernter Stellung/ }).click()
+  await page.getByRole('button', { name: lesson.title }).click()
   await page.getByRole('button', { name: 'Partie starten' }).click()
   await expect(status(page)).toHaveText('Du bist dran', { timeout: 30_000 })
   const first = await fen(page)
@@ -79,12 +83,12 @@ test('Partien als PGN einfügen und auswerten', async ({ page }) => {
   await page.getByRole('textbox', { name: 'PGN' }).fill(pgn)
   await page.getByRole('button', { name: 'Übernehmen' }).click()
   await expect(page.locator('.notice')).toContainText('2 Partien mit Weiß, davon 1 Italienisch und 1 mit einer anderen Eröffnung.')
-  await expect(page.locator('.notice')).toContainText('4.Nxe5 statt Nxd4')
+  await expect(page.locator('.notice')).toContainText('Zug 4: Springer schlägt e5 statt Springer schlägt d4')
   await expect(page.locator('.game-item')).toHaveCount(1)
-  await expect(page.locator('.game-item')).toContainText('Richtig: 4.Nxd4')
+  await expect(page.locator('.game-item')).toContainText('Richtig: Springer schlägt d4')
   await expect(page.locator('.game-item')).toContainText('✕ Fehler', { timeout: 30_000 })
   await page.locator('.game-item').click()
-  await expect(page.locator('.panel')).toContainText('Mit 4.Nxe5 bist du vom Kurs abgewichen.')
+  await expect(page.locator('.panel')).toContainText('Mit „Springer schlägt e5“ (Zug 4) bist du vom Kurs abgewichen.')
 })
 
 test('Import von chess.com, auch wenn die Schnittstelle ausfällt', async ({ page }) => {

@@ -1,10 +1,9 @@
 import { expect, test } from '@playwright/test'
-import { Chess } from 'chess.js'
-import { course, fen, fenAt, firstUnit, open, play, status, unitUrl, waitFor } from './helpers'
+import { fen, index, lessonUrl, open, play, solve, startLesson, status, tasks, waitFor } from './helpers'
 
 test.use({ serviceWorkers: 'allow' })
 
-test('Offline nach dem ersten Laden: Einheit, Bot und Testpartie funktionieren', async ({ page, context }) => {
+test('Offline nach dem ersten Laden: Lektion und Partien funktionieren', async ({ page, context }) => {
   await open(page)
   // Warten, bis alles im Precache liegt und der Service Worker die Seite steuert.
   await page.evaluate(async () => {
@@ -17,17 +16,12 @@ test('Offline nach dem ersten Laden: Einheit, Bot und Testpartie funktionieren',
   await page.reload()
   await expect(page.locator('h1')).toHaveText('Chessio')
 
-  await open(page, unitUrl(firstUnit.unit.id))
-  await waitFor(page, firstUnit.unit.moves, 0)
-  await expect(status(page)).toContainText('Spiel 1.e4')
-  await play(page, 'e4')
-  await waitFor(page, firstUnit.unit.moves, 2)
+  await open(page, lessonUrl(startLesson))
+  await solve(page, tasks(startLesson)[0]!)
+  await waitFor(page, startLesson.lines[0]!.moves, 2)
 
-  // Die Engine muss auch ohne Netz antworten: Partie ab dem Ende einer Variante.
-  const unfinished = course.chapters
-    .flatMap((c) => c.units)
-    .find((u) => !new Chess(fenAt(u.moves, u.moves.length)).isGameOver())!
-  await open(page, `#/bot/${encodeURIComponent(unfinished.id)}`)
+  // Die Engine muss auch ohne Netz antworten: Partie ab dem Ende einer Lektion.
+  await open(page, `#/bot/${encodeURIComponent(index.lessons.at(-1)!.id)}`)
   await page.getByRole('button', { name: 'Partie starten' }).click()
   await expect(status(page)).toHaveText('Du bist dran', { timeout: 30_000 })
 

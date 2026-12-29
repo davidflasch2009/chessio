@@ -4,6 +4,7 @@ import { CHAPTERS, COURSE } from '../../content/chapters'
 import { LINE_NAMES, CHAPTER_TEXTS } from '../../content/texte'
 import { posKey, START_FEN, type PosKey } from '../../src/core/chess'
 import type { Course, CourseMove, CourseNode, Mistake, Unit } from '../../src/core/course'
+import { buildStages } from '../../src/core/path'
 import { BLUE_MAX_LOSS } from '../../src/core/score'
 import { PATHS } from '../config'
 import { loadContent, type MoveContent } from './content'
@@ -149,7 +150,9 @@ export async function buildCourse(explorer: Explorer, engine: CachedEngine, only
     if (stats.games < 1) problems.push(`Keine Daten zu ${san}`)
   }
   const { id, side, startMoves } = COURSE
-  return { course: { id, side, startMoves, startNodes, chapters }, trees, problems }
+  const course = { id, side, startMoves, startNodes, chapters }
+  // Für ein einzelnes Kapitel gibt es keinen Lernweg.
+  return { course: { ...course, stages: only ? [] : buildStages(course) }, trees, problems }
 }
 
 export function writeSelection(trees: Map<string, ChapterTree>): void {

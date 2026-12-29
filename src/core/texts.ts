@@ -60,3 +60,5 @@ export function sentences(text: string): string[] {
   const rest = text.slice(start).trim()
   return rest ? [...found, rest] : found
 }
+
+export const count = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`

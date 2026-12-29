@@ -31,7 +31,6 @@ export class App {
   }
 
   readonly cards = {
-    has: (id: string) => this.store.cards.has(id),
     rated: (id: string) => !!this.store.cards.get(id)?.memory,
   }
 

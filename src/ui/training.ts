@@ -1,37 +1,48 @@
-import type { PosKey } from '../core/chess'
 import { Chess } from 'chess.js'
-import { hasOwnMove, MixedFlow, playStart, ReviewFlow, ReviewQueue, startUnit, type ReviewSnapshot, UnitFlow, type Flow, type FlowStep, type UnitSnapshot } from '../core/flow'
+import type { PosKey } from '../core/chess'
+import type { CourseMove } from '../core/course'
+import { MixedFlow, ReviewFlow, ReviewQueue, type Flow, type FlowStep, type ReviewSnapshot } from '../core/flow'
 import { gradeMove, type Grade } from '../core/grading'
-import { Attempt, dueCards, type AttemptState } from '../core/learning'
-import { learnedChapters, nextUnit, passedCount } from '../core/progress'
-import { numbered, sentences, sideName } from '../core/texts'
+import { Attempt, dueCards, type AttemptState, type Outcome } from '../core/learning'
+import { goalAfter } from '../core/path'
+import { learnedChapters } from '../core/progress'
+import { plainText, sayMove } from '../core/speech'
+import { count, sentences, sideName } from '../core/texts'
 import type { App, Screen } from './app'
 import { ANIMATION_S, Board, type BoardView, type Mark } from './board'
 import { button, h, sleep } from './dom'
-import { chapterProgress, explanation, header, nodeExplanation } from './parts'
+import { icon } from './icons'
+import { reportButton, whyDialog, type ExplanationContext } from './parts'
 
-/** Pause, bevor Schwarz nach einem Sprung in die Stellung zieht. */
-const SETTLE_MS = 500
-const REPLY_MS = 600
+/** Pause, bevor der Gegner nach einem Sprung in die Stellung zieht. */
+const SETTLE_MS = 700
+const REPLY_MS = 900
 const PUNISH_MS = 700
 const LINE_END_MS = 1600
 
-interface Status {
-  text: string
-  mark?: Mark | undefined
+const ARROW_NOTE = 'Zieh so, wie der Pfeil zeigt.'
+
+type AskStep = Extract<FlowStep, { kind: 'ask' }>
+
+interface Card {
+  /** Kleine Zeile darüber. Ohne Angabe steht dort der letzte Zug des Gegners. */
+  kicker?: string
+  title: string
+  text?: string
+  mark?: Mark
+  /** Zeigt „Stimmt nicht“ unter dem Text. */
+  report?: ExplanationContext
 }
 
-/** Grundgerüst aller Trainingsarten: Brett, Status, Erklärung, Knöpfe. */
-abstract class TrainingScreen implements Screen {
+/** Grundgerüst aller Trainingsarten: oben das Textfeld, darunter Brett und Knöpfe. */
+export abstract class TrainingScreen implements Screen {
   readonly element: HTMLElement
   protected readonly board: Board
   protected abstract flow: Flow
   protected attempt = new Attempt()
-  private readonly statusLine = h('p', { class: 'status', role: 'status', 'aria-live': 'polite' })
-  private readonly body = h('div', { class: 'panel-body' })
+  private readonly card = h('section', { class: 'card' })
   protected readonly actions = h('div', { class: 'actions' })
-  private readonly progress = h('div', { class: 'progress-fill' })
-  private readonly titleElement: HTMLElement
+  private readonly progress = h('div', { class: 'progress' })
   protected closed = false
   private lastMove: { from: string; to: string } | null = null
   private wake: (() => void) | null = null
@@ -40,18 +51,21 @@ abstract class TrainingScreen implements Screen {
 
   constructor(
     protected readonly app: App,
-    private readonly backTo: string,
+    label: string,
+    backTo: string,
   ) {
     this.board = new Board(app.index.course.side)
-    const head = header('', () => app.go(this.backTo))
-    this.titleElement = head.querySelector('h1')!
     this.element = h(
       'main',
-      { class: 'screen board-screen' },
-      head,
-      h('div', { class: 'progress' }, this.progress),
+      { class: 'screen board-screen lesson-screen', 'aria-label': label },
+      h(
+        'header',
+        { class: 'lesson-bar' },
+        h('button', { type: 'button', class: 'icon-button', 'aria-label': 'Schließen', onclick: () => app.go(backTo) }, icon('close')),
+        this.progress,
+      ),
+      this.card,
       this.board.element,
-      h('section', { class: 'panel' }, this.statusLine, this.body),
       this.actions,
     )
     app.engine.warmUp()
@@ -63,30 +77,65 @@ abstract class TrainingScreen implements Screen {
     this.board.destroy()
   }
 
-  protected setTitle(title: string): void {
-    this.titleElement.textContent = title
+  /** Bis zu zehn Schritte sind einzelne Striche, mehr ein durchgehender Balken. */
+  protected setProgress(done: number, total: number): void {
+    const parts = total <= 10 ? total : 1
+    if (this.progress.childElementCount !== parts) {
+      this.progress.replaceChildren(...Array.from({ length: parts }, () => h('span', { class: 'progress-part' }, h('span', { class: 'progress-fill' }))))
+    }
+    const filled = total ? (done / total) * parts : 0
+    ;[...this.progress.children].forEach((part, i) => {
+      const share = Math.min(1, Math.max(0, filled - i))
+      ;(part.firstElementChild as HTMLElement).style.width = `${Math.round(share * 100)}%`
+    })
   }
 
-  protected setProgress(share: number): void {
-    this.progress.style.width = `${Math.round(Math.min(1, Math.max(0, share)) * 100)}%`
+  protected show({ kicker = this.lastReply(), title, text, mark, report }: Card): void {
+    const symbol = mark && { green: '✓', blue: '★', red: '✕', gray: '?', hint: '', focus: '' }[mark]
+    const heading = h(
+      'p',
+      { class: `status${mark ? ` status-${mark}` : ''}`, role: 'status', 'aria-live': 'polite' },
+      symbol && h('span', { class: 'status-symbol', 'aria-hidden': 'true' }, symbol),
+      title,
+    )
+    const body = h(
+      'div',
+      { class: 'card-body' },
+      kicker && h('p', { class: 'kicker' }, kicker),
+      heading,
+      text && h('p', { class: 'reading' }, text),
+      report && reportButton(this.app, report, text ?? title),
+    )
+    this.card.replaceChildren(body)
+    this.card.scrollTop = 0
+    this.card.classList.remove('compact')
+    // Passt ein langer Text nicht ganz hinein, wird die Schrift etwas kleiner, bevor man scrollen muss.
+    const fit = () => this.card.classList.toggle('compact', this.card.scrollHeight > this.card.clientHeight)
+    if (this.card.isConnected) fit()
+    else requestAnimationFrame(fit)
   }
 
-  protected setStatus({ text, mark }: Status): void {
-    this.statusLine.className = `status${mark ? ` status-${mark}` : ''}`
-    const symbol = mark ? { green: '✓', blue: '★', red: '✕', gray: '?', hint: '', focus: '' }[mark] : ''
-    this.statusLine.replaceChildren(...(symbol ? [h('span', { class: 'status-symbol', 'aria-hidden': 'true' }, symbol)] : []), text)
+  /** „Schwarz: Springer nach f6“ */
+  private lastReply(): string {
+    const { moves } = this.flow
+    const mine = this.app.index.course.side === 'white' ? 0 : 1
+    const last = moves.length - 1
+    if (last < 0) return 'Du beginnst'
+    if (last % 2 === mine) return ''
+    const chess = new Chess()
+    for (const san of moves.slice(0, last)) chess.move(san)
+    return `${this.opponent}: ${sayMove(chess.fen(), moves[last]!)}`
   }
 
-  protected setBody(...nodes: Node[]): void {
-    this.body.replaceChildren(...nodes)
-    this.body.scrollTop = 0
+  protected get opponent(): string {
+    return sideName(this.app.index.course.side === 'white' ? 'black' : 'white')
   }
 
   protected setActions(...buttons: Node[]): void {
     this.actions.replaceChildren(...buttons)
   }
 
-  protected showBoard(view: Omit<BoardView, 'fen'> & { fen?: string } = {}): void {
+  protected showBoard(view: Omit<BoardView, 'fen'> = {}): void {
     this.board.show({ fen: this.flow.fen, lastMove: this.lastMove, instant: this.jump, ...view })
     this.jump = false
   }
@@ -94,13 +143,29 @@ abstract class TrainingScreen implements Screen {
   /** Speichert den Stand. Wird nach jedem Zug und jedem Ergebnis aufgerufen. */
   protected abstract save(attempt: AttemptState | null): void
   protected abstract onFinished(): Promise<void> | void
-  protected onRated(_red: boolean): void {
-    // Nur Wiederholen und Einheit werten das aus.
+
+  /** Das erste Ergebnis an einer Stellung steht fest. */
+  protected rate(key: PosKey, outcome: Outcome): void {
+    this.app.rate(this.flow.chapterId, key, outcome)
+  }
+
+  /** Der Kurszug ist gefunden. */
+  protected onSolved(_attempt: Attempt): void {
+    // Nur Wiederholen und Lektion werten das aus.
+  }
+
+  /** Text nach einem richtigen Zug. */
+  protected solvedText(_move: CourseMove, _fen: string): string {
+    return ''
   }
 
   /** Wartet auf „Weiter“ oder einen Tipp aufs Brett, wenn „Selbst weiter“ an ist, sonst kurz. */
   private async pause(ms: number): Promise<void> {
     if (!this.app.store.settings.selfPaced) return sleep(ms)
+    await this.waitForTap()
+  }
+
+  protected async waitForTap(): Promise<void> {
     await new Promise<void>((resolve) => {
       const go = () => {
         this.wake = null
@@ -128,8 +193,9 @@ abstract class TrainingScreen implements Screen {
     this.jump = true
   }
 
-  /** Setzt nach einem Neuladen den letzten Zug wieder als markiert. */
+  /** Markiert den letzten Zug der Stellung, auch nach einem Sprung oder Neuladen. */
   protected restoreLastMove(): void {
+    this.lastMove = null
     const last = this.flow.moves.at(-1)
     if (!last) return
     const chess = new Chess()
@@ -143,7 +209,7 @@ abstract class TrainingScreen implements Screen {
     for (;;) {
       if (this.closed) return
       const step = this.flow.step()
-      this.onStep(step)
+      this.onStep()
       if (step.kind === 'finished') {
         await this.onFinished()
         return
@@ -157,10 +223,9 @@ abstract class TrainingScreen implements Screen {
         this.jump = true
         continue
       }
-      const settle = this.jump
-      this.showBoard()
-      if (settle) {
-        this.setStatus({ text: `${sideName(this.app.index.course.side === 'white' ? 'black' : 'white')} ist dran` })
+      if (this.jump) {
+        this.showBoard()
+        this.show({ kicker: 'Neue Stellung', title: `${this.opponent} ist dran` })
         this.setActions()
         await sleep(SETTLE_MS)
       }
@@ -172,75 +237,78 @@ abstract class TrainingScreen implements Screen {
     }
   }
 
-  protected onStep(_step: FlowStep): void {
-    // Einheit zeigt hier den Fortschritt.
+  protected onStep(): void {
+    // Die einzelnen Arten zeigen hier den Fortschritt.
   }
 
   private teach(step: Extract<FlowStep, { kind: 'teach' }>): void {
     const fen = this.flow.fen
     const move = step.node.move!
-    this.setStatus({ text: `Spiel ${numbered(fen, move.san)}` })
-    this.setBody(nodeExplanation(this.app, { fen, path: this.flow.moves, move: move.san }, step.node))
-    const note = h('p', { class: 'action-note' }, 'Zieh die Figur oder tippe Figur und Zielfeld an.')
-    this.setActions(note)
+    const context = { fen, path: [...this.flow.moves], move: move.san }
+    this.show({ title: sayMove(fen, move.san), text: plainText(move.short) })
+    const note = h('p', { class: 'action-note' }, ARROW_NOTE)
+    this.setActions(note, button('Warum?', () => whyDialog(this.app, context, move)))
     this.showBoard({
-      arrows: arrowsFor(move),
-      marks: move.squares.map((square) => ({ square, mark: 'focus' })),
+      arrows: [{ arrow: arrowOf(move) }],
       input: {
         only: move.san,
-        onOther: () => (note.textContent = `Hier lernst du gerade ${move.san}. Folge dem Pfeil.`),
+        onOther: () => (note.textContent = 'Folge dem grünen Pfeil.'),
         onMove: async () => {
           const key = this.flow.key
           const { to } = this.playOnBoard(move.san)
           this.app.learn(this.flow.chapterId, key)
           this.flow.advance()
           this.save(null)
+          this.onStep()
           this.app.sounds.play('good', move.san)
+          this.show({ kicker: `Du: ${sayMove(fen, move.san)}`, title: 'Genau', mark: 'green' })
+          this.setActions()
           this.showBoard({ marks: [{ square: to, mark: 'green' }] })
-          this.setStatus({ text: 'Genau', mark: 'green' })
-          await this.pause(REPLY_MS)
-          await this.run()
+          await this.goOn()
         },
       },
     })
   }
 
-  private ask(step: Extract<FlowStep, { kind: 'ask' }>): void {
-    this.showAsk(step)
+  /** Nach einem richtigen Zug. */
+  protected async goOn(): Promise<void> {
+    await this.pause(REPLY_MS)
+    await this.run()
   }
 
-  private showAsk(step: Extract<FlowStep, { kind: 'ask' }>, note = 'Du bist dran'): void {
-    this.setStatus({ text: note })
+  protected ask(step: AskStep, text = 'Was spielst du?'): void {
     const move = step.node.move!
+    this.show({ title: goalAfter(this.flow.moves, move), text })
     const stage = this.attempt.hintStage
-    const arrow = { from: move.uci.slice(0, 2), to: move.uci.slice(2, 4) }
+    const arrow = arrowOf(move)
     this.showBoard({
       arrows: stage === 2 ? [{ arrow }] : [],
       marks: stage >= 1 ? [{ square: arrow.from, mark: 'hint' }] : [],
       input: { onMove: (san) => void this.answer(step, san) },
     })
-    const hint = button(
-      stage === 0 ? 'Hinweis' : 'Noch ein Hinweis',
-      () => {
-        const next = this.attempt.hint()
-        this.save(this.attempt.state)
-        this.showAsk(step, next === 1 ? 'Diese Figur zieht' : 'So geht der Zug')
-      },
-      { disabled: stage === 2 },
-    )
-    this.setActions(button('Zurück', () => undefined, { disabled: true }), hint)
+    if (stage === 2) {
+      this.setActions(h('p', { class: 'action-note' }, ARROW_NOTE))
+      return
+    }
+    const help = () => {
+      const next = this.attempt.hint()
+      this.save(this.attempt.state)
+      this.ask(step, next === 1 ? 'Zieh mit der markierten Figur.' : `${sayMove(this.flow.fen, move.san)}.`)
+    }
+    this.setActions(button(stage === 0 ? 'Hilfe' : 'Zug zeigen', help, { class: 'wide' }))
   }
 
-  private async answer(step: Extract<FlowStep, { kind: 'ask' }>, san: string): Promise<void> {
+  private async answer(step: AskStep, san: string): Promise<void> {
     const fen = this.flow.fen
     const before = this.lastMove
     const played = new Chess(fen).move(san)
     const after = played.after
     const move = { from: played.from, to: played.to }
-    this.setActions(button('Zurück', () => undefined, { disabled: true }), button('Hinweis', () => undefined, { disabled: true }))
+    const course = step.node.move!
+    this.setActions()
     this.board.show({ fen: after, lastMove: move })
-    const isCourse = played.san === step.node.move!.san
-    if (!isCourse) this.setStatus({ text: 'Prüfe …' })
+    const isCourse = played.san === course.san
+    if (!isCourse) this.show({ title: 'Moment …', text: 'Ich prüfe deinen Zug.' })
     const grade: Grade = isCourse
       ? { color: 'green', loss: 0 }
       : await gradeMove(fen, this.app.index.course.side, played.san, step.node, this.app.engine, this.app.grades)
@@ -248,94 +316,87 @@ abstract class TrainingScreen implements Screen {
     if (grade.color !== 'unknown') this.record(step, grade.color)
     if (grade.color === 'green') return this.showGreen(step, fen, move)
 
-    const back = () => {
+    const back = button('Nochmal', () => {
       this.lastMove = before
       this.attempt.resetHint()
-      this.showAsk(step, 'Versuch es noch einmal')
-      this.setBody()
-    }
-    this.setActions(button('Zurück', back, { class: 'primary' }))
-    const context = { fen, path: this.flow.moves, move: played.san }
+      this.ask(step, 'Versuch es noch einmal.')
+    }, { class: 'primary' })
+    this.setActions(back)
+    const context = { fen, path: [...this.flow.moves], move: played.san }
     if (grade.color === 'unknown') {
       this.board.show({ fen: after, lastMove: move, marks: [{ square: move.to, mark: 'gray' }] })
-      this.setStatus({ text: 'Nicht der Kurszug', mark: 'gray' })
-      this.setBody(h('p', {}, 'Die Engine ist gerade nicht da, darum gibt es keine Bewertung. Geh zurück und versuch es noch einmal.'))
+      this.show({ title: 'Nicht der Kurszug', text: 'Die Engine ist gerade nicht da, darum kann ich den Zug nicht bewerten.', mark: 'gray' })
       return
     }
     if (grade.color === 'blue') {
       this.app.sounds.play('move', played.san)
       this.board.show({ fen: after, lastMove: move, marks: [{ square: move.to, mark: 'blue' }] })
-      this.setStatus({ text: 'Guter Zug, aber nicht der aus deinem Kurs', mark: 'blue' })
-      const what = sentences(step.node.move!.short)[0]!
-      this.setBody(explanation(this.app, context, { label: 'Das macht der Kurszug stattdessen:', short: what }))
+      this.show({
+        title: 'Auch gut, aber nicht dein Kurszug',
+        text: `Der Kurszug macht das: ${plainText(sentences(course.short)[0]!)}`,
+        mark: 'blue',
+        report: context,
+      })
       return
     }
-    await this.showRed(grade, after, move, context)
+    await this.showRed(grade, after, move, context, back)
   }
 
-  private record(step: Extract<FlowStep, { kind: 'ask' }>, color: 'green' | 'blue' | 'red'): void {
-    const key: PosKey = step.node.key
+  private record(step: AskStep, color: 'green' | 'blue' | 'red'): void {
     const outcome = this.attempt.record(color)
-    if (outcome) this.app.rate(this.flow.chapterId, key, outcome)
-    if (color !== 'green') this.save(this.attempt.state)
-    if (color === 'green') this.onRated(this.attempt.hadRed)
+    if (outcome) this.rate(step.node.key, outcome)
+    if (color === 'green') this.onSolved(this.attempt)
+    else this.save(this.attempt.state)
   }
 
-  private async showGreen(
-    step: Extract<FlowStep, { kind: 'ask' }>,
-    fen: string,
-    move: { from: string; to: string },
-  ): Promise<void> {
+  private async showGreen(step: AskStep, fen: string, move: { from: string; to: string }): Promise<void> {
     const course = step.node.move!
-    const context = { fen, path: [...this.flow.moves], move: course.san }
     this.lastMove = move
     this.flow.advance()
     this.attempt = new Attempt()
     this.save(null)
+    this.onStep()
     this.app.sounds.play('good', course.san)
     this.showBoard({ marks: [{ square: move.to, mark: 'green' }] })
-    this.setStatus({ text: 'Richtig', mark: 'green' })
-    this.setBody(nodeExplanation(this.app, context, step.node, `Dein Zug: ${numbered(fen, course.san)}`))
-    await this.pause(this.flow.step().kind === 'finished' ? LINE_END_MS : REPLY_MS)
-    await this.run()
+    this.show({ kicker: `Du: ${sayMove(fen, course.san)}`, title: 'Richtig', text: this.solvedText(course, fen), mark: 'green' })
+    await this.goOn()
   }
 
   private async showRed(
     grade: Grade,
     after: string,
     move: { from: string; to: string },
-    context: { fen: string; path: readonly string[]; move: string },
+    context: ExplanationContext,
+    back: HTMLElement,
   ): Promise<void> {
     const wrong = { square: move.to, mark: 'red' as const }
     const { refutation } = grade
     this.app.sounds.play('bad', context.move)
     this.board.show({ fen: after, lastMove: move, marks: [wrong] })
-    this.setStatus({ text: 'Das ist nicht gut', mark: 'red' })
-    this.setBody()
-    const back = this.actions.firstElementChild!
+    this.show({ title: 'Das ist nicht gut', mark: 'red' })
     await sleep(PUNISH_MS)
     // David darf schon vorher zurück. Dann hat sich die Anzeige geändert.
     if (this.closed || !back.isConnected) return
     if (!refutation) {
-      this.setBody(h('p', {}, 'Der Kurszug ist deutlich besser. Die Engine ist gerade nicht da, darum fehlt die Begründung.'))
+      this.show({ title: 'Das ist nicht gut', text: 'Der Kurszug ist deutlich besser. Die Engine ist gerade nicht da, darum fehlt die Begründung.', mark: 'red' })
       return
     }
     const chess = new Chess(after)
     const reply = refutation.reply ? chess.move(refutation.reply) : null
     if (reply) this.app.sounds.play('move', reply.san, ANIMATION_S)
-    const arrows = refutation.arrows.map((arrow) => ({ arrow, bad: true }))
     this.board.show({
       fen: chess.fen(),
       lastMove: reply ? { from: reply.from, to: reply.to } : move,
       marks: reply?.to === move.to ? [] : [wrong],
-      arrows,
+      arrows: refutation.arrows.map((arrow) => ({ arrow, bad: true })),
     })
-    this.setBody(
-      explanation(this.app, context, {
-        ...(reply ? { label: `Antwort: ${numbered(after, reply.san)}` } : {}),
-        short: refutation.text,
-      }),
-    )
+    this.show({
+      kicker: reply ? `${this.opponent}: ${sayMove(after, reply.san)}` : '',
+      title: 'Das ist nicht gut',
+      text: plainText(refutation.text),
+      mark: 'red',
+      report: context,
+    })
     if (!refutation.more.length) return
     const more = button('Zeig mir mehr', async () => {
       more.remove()
@@ -347,148 +408,19 @@ abstract class TrainingScreen implements Screen {
         await sleep(PUNISH_MS + 200)
       }
     })
-    this.actions.append(more)
+    this.actions.prepend(more)
   }
 }
 
-export function arrowsFor(move: { uci: string; arrows: { from: string; to: string }[] }) {
-  const own = { from: move.uci.slice(0, 2), to: move.uci.slice(2, 4) }
-  const rest = move.arrows.filter((a) => a.from !== own.from || a.to !== own.to)
-  return [own, ...rest].map((arrow) => ({ arrow }))
-}
-
-export class UnitScreen extends TrainingScreen {
-  protected flow: UnitFlow
-  private clean: boolean
-
-  constructor(app: App, unitId: string) {
-    const { chapter } = app.index.unit(unitId)!
-    super(app, `#/kapitel/${chapter.id}`)
-    const saved = app.store.units.get(unitId)
-    const snapshot =
-      saved?.snapshot ??
-      startUnit(app.index, unitId, app.cards, { skipLearning: !!saved?.passedAt })
-    this.flow = new UnitFlow(app.index, snapshot)
-    this.clean = snapshot.clean
-    if (snapshot.attempt) this.attempt = new Attempt(snapshot.attempt)
-    this.restoreLastMove()
-    this.begin()
-  }
-
-  private begin(): void {
-    this.setTitle(this.flow.unit.title)
-    this.setBody(
-      h(
-        'p',
-        { class: 'soft' },
-        this.flow.part === 'learn' ? 'Teil A: Schau dir die Züge an und spiel sie nach.' : 'Teil B: Jetzt spielst du die Züge selbst.',
-      ),
-    )
-    void this.run()
-  }
-
-  protected override onStep(): void {
-    const { unit, moves, part } = this.flow
-    const share = moves.length / unit.moves.length
-    this.setProgress(part === 'learn' ? share / 2 : 0.5 + share / 2)
-  }
-
-  protected save(attempt: AttemptState | null): void {
-    const { unit, part, moves, autoUntil } = this.flow
-    const clean = this.clean && !attempt?.hadRed && !attempt?.hintUsed
-    const snapshot = { unitId: unit.id, part, position: moves.length, autoUntil, clean, attempt }
-    // Nur hineinschauen macht aus einer Einheit noch keine angefangene.
-    if (hasOwnMove(snapshot, this.app.index.course.side)) this.store(snapshot)
-  }
-
-  private store(snapshot: UnitSnapshot | null, passed = false): void {
-    const old = this.app.store.units.get(this.flow.unit.id)
-    this.app.store.saveUnit({
-      id: this.flow.unit.id,
-      passedAt: old?.passedAt ?? (passed ? Date.now() : null),
-      snapshot,
-      updatedAt: Date.now(),
-    })
-  }
-
-  protected override onRated(): void {
-    this.clean &&= this.attempt.clean
-  }
-
-  protected onFinished(): void {
-    if (this.flow.part === 'learn') {
-      const start = () => {
-        this.play()
-      }
-      this.setStatus({ text: 'Gelernt. Jetzt spielst du selbst.' })
-      this.setActions(button('Selbst spielen', start, { class: 'primary wide' }))
-      // Schon jetzt als Teil B speichern, damit Neuladen hier nicht zurückspringt.
-      this.store({ ...this.playSnapshot() })
-      return
-    }
-    const passed = this.clean
-    const before = passedCount(this.flow.chapter!, this.app.store.units)
-    this.store(null, passed)
-    if (passed) this.app.sounds.play('done')
-    this.showEnd(passed, before)
-  }
-
-  private playSnapshot(): UnitSnapshot {
-    return {
-      unitId: this.flow.unit.id,
-      part: 'play',
-      position: 0,
-      autoUntil: playStart(this.app.index, this.app.cards),
-      clean: true,
-      attempt: null,
-    }
-  }
-
-  private play(): void {
-    this.flow = new UnitFlow(this.app.index, this.playSnapshot())
-    this.clean = true
-    this.attempt = new Attempt()
-    this.resetBoard()
-    this.save(null)
-    this.begin()
-  }
-
-  private showEnd(passed: boolean, before: number): void {
-    const { app } = this
-    const { plan, id } = this.flow.unit
-    this.setProgress(1)
-    this.setStatus(passed ? { text: 'Einheit geschafft', mark: 'green' } : { text: 'Durchgespielt, aber noch nicht fehlerfrei' })
-    this.showBoard({ arrows: plan.arrows.map((arrow) => ({ arrow })) })
-    // Endet die Variante mit Matt, geht nichts weiter und es gibt nichts gegen den Bot zu spielen.
-    const over = new Chess(this.flow.fen).isGameOver()
-    this.setBody(
-      explanation(app, { fen: this.flow.fen, path: [...this.flow.moves], move: 'Plan' }, {
-        ...(over ? {} : { label: 'So geht es weiter:' }),
-        short: plan.text,
-      }),
-      chapterProgress(this.flow.chapter!, before, passedCount(this.flow.chapter!, app.store.units)),
-    )
-    const { store, index } = app
-    const next = nextUnit(index.course, store.units, store.settings.openedChapters, id)
-    const goNext = next ? () => app.go(`#/einheit/${encodeURIComponent(next.unit.id)}`) : null
-    this.actions.classList.add('actions-grid')
-    this.setActions(
-      button('Nochmal', () => {
-        this.actions.classList.remove('actions-grid')
-        this.play()
-      }, passed ? {} : { class: 'primary' }),
-      button('Nächste Einheit', goNext ?? (() => undefined), { disabled: !goNext, class: passed ? 'primary' : '' }),
-      ...(over ? [] : [button('Gegen Bot weiterspielen', () => app.go(`#/bot/${encodeURIComponent(id)}`))]),
-      button('Fertig', () => app.go('#/')),
-    )
-  }
-}
+const arrowOf = ({ uci }: CourseMove) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4) })
 
 export class ReviewScreen extends TrainingScreen {
   protected flow: ReviewFlow
   private readonly queue: ReviewQueue
   /** Null, sobald die Karte beantwortet ist. */
   private current: string | null
+  /** Zuletzt gelöste Stellung, für „Warum?“. */
+  private solved: { context: ExplanationContext; move: CourseMove } | null = null
 
   /** `single` übt genau eine Stellung, zum Beispiel aus einer Auswertung. */
   private constructor(
@@ -496,7 +428,7 @@ export class ReviewScreen extends TrainingScreen {
     first: { cardId: string; chapterId: string; key: PosKey },
     private readonly single: { back: string } | null,
   ) {
-    super(app, single?.back ?? '#/')
+    super(app, single ? 'Stellung üben' : 'Wiederholen', single?.back ?? '#/training')
     const saved = single ? null : app.store.sessions.review
     this.queue = reviewQueue(app, saved)
     this.current = first.cardId
@@ -525,9 +457,6 @@ export class ReviewScreen extends TrainingScreen {
   }
 
   private begin(): void {
-    this.setTitle(this.single ? 'Stellung üben' : 'Wiederholen')
-    const chapter = this.flow.chapter
-    this.setBody(h('p', { class: 'soft' }, chapter ? `Kapitel: ${chapter.title}` : ''))
     this.showProgress()
     this.save(this.attempt.outcome || this.attempt.hintUsed ? this.attempt.state : null)
     void this.run()
@@ -535,7 +464,8 @@ export class ReviewScreen extends TrainingScreen {
 
   private showProgress(): void {
     const open = dueCards(this.app.store.cards.values(), Date.now()).length + this.queue.redo.length
-    this.setProgress(this.single ? 0 : this.queue.done / Math.max(1, this.queue.done + open))
+    if (this.single) this.setProgress(0, 1)
+    else this.setProgress(this.queue.done, Math.max(1, this.queue.done + open))
   }
 
   protected save(attempt: AttemptState | null): void {
@@ -550,21 +480,38 @@ export class ReviewScreen extends TrainingScreen {
   }
 
   /** Zählt sofort. Wer vor der nächsten Stellung aufhört, bekommt diese nicht noch einmal. */
-  protected override onRated(red: boolean): void {
+  protected override onSolved({ hadRed }: Attempt): void {
     if (this.single || !this.current) return
-    this.queue.finish(this.current, red)
+    this.queue.finish(this.current, hadRed)
     this.current = null
   }
 
-  protected async onFinished(): Promise<void> {
+  protected override solvedText(move: CourseMove, fen: string): string {
+    this.solved = { context: { fen, path: this.flow.moves.slice(0, -1), move: move.san }, move }
+    return plainText(move.short)
+  }
+
+  /** Die Erklärung bleibt stehen, bis der Spieler weiter will. */
+  protected override goOn(): Promise<void> {
+    return this.run()
+  }
+
+  private why(): HTMLElement[] {
+    const { solved } = this
+    return solved ? [button('Warum?', () => whyDialog(this.app, solved.context, solved.move))] : []
+  }
+
+  private next(flow: ReviewFlow): void {
+    this.flow = flow
+    this.resetBoard()
+    this.begin()
+  }
+
+  protected onFinished(): void {
     if (this.single) {
-      this.setProgress(1)
+      this.setProgress(1, 1)
       this.setActions(
-        button('Nochmal', () => {
-          this.flow = new ReviewFlow(this.app.index, this.flow.chapterId, this.flow.target)
-          this.resetBoard()
-          this.begin()
-        }),
+        button('Nochmal', () => this.next(new ReviewFlow(this.app.index, this.flow.chapterId, this.flow.target))),
         button('Fertig', () => this.app.go(this.single!.back), { class: 'primary' }),
       )
       return
@@ -573,31 +520,23 @@ export class ReviewScreen extends TrainingScreen {
     const card = id ? this.app.store.cards.get(id) : undefined
     if (!card) {
       this.app.store.saveSession('review', null)
-      this.setProgress(1)
-      this.setStatus({ text: 'Alles wiederholt', mark: 'green' })
-      this.setBody(h('p', {}, `Du hast ${count(this.queue.done, 'Stellung', 'Stellungen')} geübt. Gerade ist nichts mehr fällig.`))
-      this.setActions(button('Fertig', () => this.app.go('#/'), { class: 'primary wide' }))
+      this.setProgress(1, 1)
+      this.setActions(
+        ...this.why(),
+        button('Weiter', () => {
+          this.show({ kicker: '', title: 'Alles wiederholt', text: `Du hast ${count(this.queue.done, 'Stellung', 'Stellungen')} geübt. Gerade ist nichts mehr fällig.`, mark: 'green' })
+          this.setActions(button('Fertig', () => this.app.go('#/training'), { class: 'primary wide' }))
+        }, { class: 'primary' }),
+      )
       return
     }
-    // Die letzte Erklärung bleibt stehen, bis der Spieler weiter will.
-    const last = this.element.querySelector('.explanation')
     this.current = card.id
     const next = new ReviewFlow(this.app.index, chapterOf(this.app, card), card.key)
     this.save(null)
-    this.setActions(
-      button('Aufhören', () => this.app.go('#/')),
-      button('Nächste Stellung', () => {
-        this.flow = next
-        this.resetBoard()
-        last?.remove()
-        this.begin()
-      }, { class: 'primary' }),
-    )
+    this.setActions(...this.why(), button('Weiter', () => this.next(next), { class: 'primary' }))
     this.showProgress()
   }
 }
-
-export const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
 type CardRef = { id: string; chapterId: string; key: PosKey }
 
@@ -624,36 +563,29 @@ function nextCard(app: App, queue: ReviewQueue): string | null {
   return queue.next(due, upcoming)
 }
 
+/** Zufällige Varianten aus allem, was schon gelernt ist. */
 export class MixedScreen extends TrainingScreen {
   protected flow: MixedFlow
   private lines: number
 
   constructor(app: App) {
-    super(app, '#/')
+    super(app, 'Gemischt', '#/training')
     const saved = app.store.sessions.mixed
     this.lines = saved?.lines ?? 0
     this.flow = this.create(saved ?? undefined)
     if (saved?.attempt) this.attempt = new Attempt(saved.attempt)
     this.restoreLastMove()
-    this.begin()
+    void this.run()
   }
 
   private create(snapshot?: ConstructorParameters<typeof MixedFlow>[4]): MixedFlow {
     const { index, store } = this.app
-    const chapters = learnedChapters(index.course, store.units)
+    const chapters = learnedChapters(index.course, store.cards.values())
     return new MixedFlow(index, chapters, (id) => store.cards.has(id), Math.random, snapshot)
   }
 
-  private begin(): void {
-    this.setTitle('Gemischt')
-    this.setBody(h('p', { class: 'soft' }, 'Schwarz spielt so, wie es in echten Partien vorkommt.'))
-    void this.run()
-  }
-
   protected override onStep(): void {
-    const chapter = this.flow.chapter
-    this.setTitle(chapter ? `Gemischt: ${chapter.title}` : 'Gemischt')
-    this.setProgress((this.flow.moves.length - 5) / 14)
+    this.setProgress(this.flow.moves.length - 5, 14)
   }
 
   protected save(attempt: AttemptState | null): void {
@@ -662,13 +594,14 @@ export class MixedScreen extends TrainingScreen {
 
   protected async onFinished(): Promise<void> {
     this.lines++
-    this.setStatus({ text: 'Variante zu Ende. Gleich kommt die nächste.', mark: 'green' })
-    this.setActions(button('Aufhören', () => this.app.go('#/')))
-    this.flow = this.create()
-    this.save(null)
+    this.show({ kicker: '', title: 'Variante geschafft', text: 'Gleich kommt die nächste.', mark: 'green' })
+    this.setActions()
+    const next = this.create()
+    this.app.store.saveSession('mixed', { ...next.snapshot(), attempt: null, lines: this.lines })
     await sleep(LINE_END_MS)
     if (this.closed) return
-    if (this.flow.step().kind === 'finished') return this.app.go('#/')
+    this.flow = next
+    if (this.flow.step().kind === 'finished') return this.app.go('#/training')
     this.resetBoard()
     this.restoreLastMove()
     await this.run()
@@ -677,6 +610,5 @@ export class MixedScreen extends TrainingScreen {
 
 /** Kann „Gemischt“ schon starten? */
 export function mixedAvailable(app: App): boolean {
-  return learnedChapters(app.index.course, app.store.units).length > 0
+  return learnedChapters(app.index.course, app.store.cards.values()).length > 0
 }
-

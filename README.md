@@ -1,6 +1,6 @@
 # Chessio
 
-Ein Eröffnungstrainer fürs iPhone. Version 1 bringt dir die Italienische Partie mit Weiß bei
+Ein Eröffnungstrainer fürs iPhone. Er bringt dir die Italienische Partie mit Weiß bei
 (1.e4 e5 2.Nf3 Nc6 3.Bc4). Die App läuft im Browser, lässt sich auf den Home-Bildschirm legen und
 funktioniert danach auch ohne Internet. Dein Fortschritt bleibt auf deinem Gerät.
 
@@ -8,13 +8,16 @@ funktioniert danach auch ohne Internet. Dein Fortschritt bleibt auf deinem Gerä
 
 **Auf den Home-Bildschirm legen:** Seite in Safari öffnen, „Teilen“ antippen, „Zum Home-Bildschirm“ wählen.
 
-- **Weiter** nimmt immer das Wichtigste: erst eine angefangene Einheit, dann fällige Wiederholungen, dann etwas Neues.
-- **Einheit:** In Teil A spielst du gezeigte Züge nach, in Teil B spielst du sie ohne Hilfe. Geschafft ist sie, wenn Teil B einmal ohne Rot und ohne Hinweis klappt.
-- **Farben:** Grün ✓ ist der Kurszug. Blau ★ ist auch gut, aber nicht der Kurszug. Rot ✕ ist schwächer. Dann siehst du, wie der Gegner das bestraft, gehst zurück und versuchst es neu.
-- **Hinweis:** Der erste zeigt die Figur, der zweite den Zug.
-- **Wiederholen** bringt Stellungen genau dann wieder, wenn du sie sonst vergessen würdest.
-- **Gemischt** spielt zufällige Varianten, so häufig wie in echten Partien.
-- **Testpartie** ist eine ganze Partie ohne Hilfe, mit Auswertung danach.
+Unten gibt es drei Bereiche:
+
+- **Lernen:** Das große Feld startet immer die nächste Lektion. Darunter siehst du deinen ganzen Weg, das Wichtigste zuerst. Jede Lektion hat höchstens drei neue Züge. Erst zeigt dir ein Pfeil den Zug, dann spielst du dieselben Züge allein. Was nicht geklappt hat, kommt am Ende noch einmal.
+- **Üben:** „Wiederholen“ bringt Züge genau dann wieder, wenn du sie sonst vergessen würdest. „Gemischt“ spielt alles durcheinander, so häufig wie in echten Partien.
+- **Spielen:** Eine ganze Partie gegen den Bot mit Auswertung, eine Partie ab einer gelernten Stellung oder deine eigenen Partien.
+
+Gut zu wissen:
+
+- **Farben:** Grün ✓ ist der Kurszug. Blau ★ ist auch gut, aber nicht der Kurszug. Rot ✕ ist schwächer. Dann siehst du, wie der Gegner das bestraft, und versuchst es noch einmal.
+- **Hilfe** zeigt zuerst die Figur, dann den Zug. **Warum?** erklärt einen Zug genauer.
 - **Meine Partien** vergleicht deine Partien von chess.com mit dem Kurs. Klappt der Abruf nicht, kannst du sie als PGN einfügen.
 - **Stimmt nicht** merkt sich eine falsche Erklärung. In den Einstellungen kannst du alle Meldungen kopieren und Claude Code geben.
 - **Backup:** In den Einstellungen als Datei sichern und wieder einspielen. Mach das ab und zu, denn der Fortschritt liegt nur auf deinem Gerät.

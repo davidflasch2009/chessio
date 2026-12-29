@@ -1,12 +1,12 @@
 import { fetchGames, ImportError, parsePgnText, type ImportedGame } from '../core/importGames'
 import type { GameRecord } from '../core/state'
-import { numbered, sideName } from '../core/texts'
+import { count, sideName } from '../core/texts'
+import { sayInstead, sayMove } from '../core/speech'
 import type { Trace } from '../core/trace'
 import type { App, Screen } from './app'
 import { button, h, openDialog, sleep, toast } from './dom'
 import { header } from './parts'
 import { countGame, gradeDeviation, traceOf, traceSummary } from './review'
-import { count } from './training'
 
 /** Importierte Partien: von chess.com oder als eingefügte PGN. */
 export class GamesScreen implements Screen {
@@ -18,7 +18,7 @@ export class GamesScreen implements Screen {
   private busy: string | null = null
 
   constructor(private readonly app: App) {
-    this.element = h('main', { class: 'screen page' }, header('Meine Partien', () => app.go('#/')), this.content, this.actions)
+    this.element = h('main', { class: 'screen page' }, header('Meine Partien', () => app.go('#/spielen')), this.content, this.actions)
     this.draw()
     void this.gradeOpen()
   }
@@ -59,7 +59,7 @@ export class GamesScreen implements Screen {
     for (const game of italian) {
       const { deviation } = this.trace(game)
       if (deviation?.by !== 'me' || !deviation.expected) continue
-      const text = `${numbered(deviation.fen, deviation.played)} statt ${deviation.expected.node.move!.san}`
+      const text = sayInstead(deviation.fen, deviation.played, deviation.expected.node.move!.san)
       deviations.set(text, (deviations.get(text) ?? 0) + 1)
     }
     const top = [...deviations].sort((a, b) => b[1] - a[1])[0]
@@ -97,7 +97,7 @@ export class GamesScreen implements Screen {
       },
       h('span', { class: 'soft small' }, `${date} gegen ${game.side === 'white' ? game.black : game.white}, ${game.result}`),
       h('span', {}, traceSummary(trace)),
-      mine && expected && h('span', {}, `Richtig: ${numbered(trace.deviation!.fen, expected.san)}`),
+      mine && expected && h('span', {}, `Richtig: ${sayMove(trace.deviation!.fen, expected.san)}`),
       mark && h('span', { class: `mark-text mark-text-${color ?? 'gray'}` }, mark),
     )
   }

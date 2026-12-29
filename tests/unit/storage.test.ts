@@ -13,16 +13,10 @@ const freshName = () => `test-${counter++}`
 async function filled(name = freshName()): Promise<Store> {
   const store = await Store.open(name, NOW)
   const scheduler = await Scheduler.create()
-  store.saveSettings({ username: 'testspieler', botLevel: 'mittel', openedChapters: ['evans'] })
+  store.saveSettings({ username: 'testspieler', botLevel: 'mittel' })
   store.saveCard(scheduler.rate(newCard('a|x', 'a', 'x', 'e4'), 'good', NOW))
   store.saveCard(newCard('a|y', 'a', 'y', 'd4'))
-  store.saveUnit({ id: 'u1', passedAt: NOW, snapshot: null, updatedAt: NOW })
-  store.saveUnit({
-    id: 'u2',
-    passedAt: null,
-    snapshot: { unitId: 'u2', part: 'play', position: 8, autoUntil: 5, clean: false, attempt: { first: 'again', hintUsed: false, hadRed: true } },
-    updatedAt: NOW,
-  })
+  store.saveSession('lesson', { lessonId: 'l', phase: 'redo', todo: [1], redo: [0], attempt: { first: 'again', hintUsed: false, hadRed: true } })
   store.saveReport({ id: 'r1', createdAt: NOW, fen: 'f', path: ['e4'], move: 'e4', shownText: 't', note: 'n' })
   const game: GameRecord = {
     id: 'g1',
@@ -64,12 +58,11 @@ describe('Speicher', () => {
     store.deleteCard('a|y')
     store.saveSettings({ botLevel: 'schwer' })
     await store.flush()
-    store.saveUnit({ id: 'u3', passedAt: NOW, snapshot: null, updatedAt: NOW })
+    store.saveCard(newCard('a|z', 'a', 'z', 'c4'))
     await store.flush()
     expect(errors).toEqual([])
     const loaded = (await Store.open(name, NOW)).snapshot()
-    expect(loaded.cards.map((c) => c.id)).toEqual(['a|neu', 'a|x'])
-    expect(loaded.units.map((u) => u.id)).toEqual(['u1', 'u2', 'u3'])
+    expect(loaded.cards.map((c) => c.id)).toEqual(['a|neu', 'a|x', 'a|z'])
     expect(loaded.settings.botLevel).toBe('schwer')
     expect(loaded.sessions).toEqual(store.sessions)
   })
@@ -95,6 +88,20 @@ describe('Backup', () => {
     expect(target.snapshot()).toEqual(store.snapshot())
   })
 
+  it('liest auch Backups aus Version 1', async () => {
+    const { settings, sessions, ...rest } = (await filled()).snapshot()
+    const old = {
+      ...rest,
+      settings: { ...settings, openedChapters: ['evans'] },
+      sessions: { review: sessions.review, mixed: null, game: null },
+      units: [{ id: 'u1', passedAt: NOW, snapshot: null, updatedAt: NOW }],
+    }
+    const { data } = parseBackup(JSON.stringify({ app: 'chessio', version: 1, exportedAt: '', data: old }))
+    expect(data.cards).toEqual(rest.cards)
+    expect(data.sessions).toEqual({ ...old.sessions, lesson: null })
+    expect(data).not.toHaveProperty('units')
+  })
+
   it('übersteht auch das Neuladen nach dem Import', async () => {
     const store = await filled()
     const name = freshName()
@@ -117,7 +124,7 @@ describe('Backup', () => {
       JSON.stringify({ app: 'anders', version: 1, data: {} }),
       JSON.stringify({ ...good, version: 99 }),
       JSON.stringify({ ...good, data: { ...good.data, cards: [{ id: 1 }] } }),
-      JSON.stringify({ ...good, data: { ...good.data, units: 'x' } }),
+      JSON.stringify({ ...good, data: { ...good.data, sessions: { lesson: { lessonId: 1 } } } }),
       JSON.stringify({ ...good, data: { ...good.data, games: undefined } }),
       JSON.stringify({ ...good, data: { ...good.data, settings: { botLevel: 'unmöglich' } } }),
       // Eine offene Partie mit unmöglichen Zügen ließe sich später nicht mehr öffnen.

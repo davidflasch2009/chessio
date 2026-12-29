@@ -3,12 +3,13 @@ import { START_FEN } from '../core/chess'
 import { findMistakes, type GameMistake } from '../core/gameReview'
 import { gradeMove, type Grade } from '../core/grading'
 import type { GameRecord } from '../core/state'
+import { plainText, quoteMove, sayInstead, sayMove } from '../core/speech'
 import { numbered } from '../core/texts'
 import { traceGame, type Trace } from '../core/trace'
 import type { App, Screen } from './app'
 import { Board } from './board'
 import { button, h } from './dom'
-import { header, iconButton, nodeExplanation } from './parts'
+import { explanation, header, iconButton } from './parts'
 import { resultOf } from './game'
 
 /** Verfolgt eine Partie. Bei Testpartien zählt auch die Reihenfolge der ersten Züge. */
@@ -23,7 +24,7 @@ export function traceSummary(trace: Trace): string {
     if (trace.completed) return `${until} Du hast die Variante bis zum Ende richtig gespielt.`
     return `${until || 'Die Partie war sehr kurz.'} Dann war die Partie zu Ende.`
   }
-  const move = numbered(deviation.fen, deviation.played)
+  const move = quoteMove(deviation.fen, deviation.played)
   if (deviation.by === 'me') return `${until} Mit ${move} bist du vom Kurs abgewichen.`.trim()
   if (!reachedCourse) return `${until} Mit ${move} hat dein Gegner eine andere Eröffnung gewählt.`.trim()
   return `${until} Mit ${move} hat dein Gegner etwas gespielt, das nicht im Kurs ist.`.trim()
@@ -81,7 +82,7 @@ export class ReviewGameScreen implements Screen {
     private readonly id: string,
   ) {
     const game = this.game
-    this.back = game.source === 'test' ? '#/' : '#/partien'
+    this.back = game.source === 'test' ? '#/spielen' : '#/partien'
     this.trace = traceOf(app, game)
     this.grade = game.deviationGrade
     countGame(app, game, this.trace)
@@ -90,7 +91,6 @@ export class ReviewGameScreen implements Screen {
       'main',
       { class: 'screen board-screen' },
       header('Auswertung', () => app.go(this.back)),
-      h('div', { class: 'progress empty' }),
       this.board.element,
       h('section', { class: 'panel' }, this.info),
       this.actions,
@@ -154,23 +154,27 @@ export class ReviewGameScreen implements Screen {
     if (deviation?.by === 'me' && deviation.expected) {
       const { node, chapterId } = deviation.expected
       const { grade } = this
+      const played = `„${sayMove(deviation.fen, deviation.played)}“`
       parts.push(
         h(
           'p',
           { class: `status status-${grade?.color === 'blue' ? 'blue' : grade?.color === 'red' ? 'red' : 'gray'}` },
           grade?.color === 'blue'
-            ? `★ ${deviation.played} war ein guter Zug, nur nicht der aus deinem Kurs.`
+            ? `★ ${played} war ein guter Zug, nur nicht der aus deinem Kurs.`
             : grade?.color === 'red'
-              ? `✕ ${deviation.played} war schwächer als der Kurszug.`
+              ? `✕ ${played} war schwächer als der Kurszug.`
               : grade
-                ? `? ${deviation.played} war nicht der Kurszug.`
-                : `Prüfe ${deviation.played} …`,
+                ? `? ${played} war nicht der Kurszug.`
+                : `Prüfe ${played} …`,
         ),
-        nodeExplanation(
+        explanation(
           app,
           { fen: deviation.fen, path: game.moves.slice(0, deviation.ply), move: node.move!.san },
-          node,
-          `Kurszug: ${numbered(deviation.fen, node.move!.san)}`,
+          {
+            label: `Kurszug: ${sayMove(deviation.fen, node.move!.san)}`,
+            short: plainText(node.move!.short),
+            more: plainText(node.move!.more),
+          },
         ),
       )
       practise.push(
@@ -192,7 +196,7 @@ export class ReviewGameScreen implements Screen {
           h(
             'button',
             { type: 'button', class: 'list-item', onclick: () => this.showMistake(mistake) },
-            h('span', {}, `${numbered(mistake.fen, mistake.played)} statt ${mistake.better}`),
+            h('span', {}, sayInstead(mistake.fen, mistake.played, mistake.better)),
             h('span', { class: 'soft' }, `−${Math.round(mistake.loss)} % Gewinnchance`),
           ),
         )
@@ -249,7 +253,7 @@ export class ReviewGameScreen implements Screen {
         return h('span', { class: i === index - 1 ? 'current-move' : '' }, `${label} `)
       })
       this.info.replaceChildren(
-        h('p', {}, `Du hast ${numbered(mistake.fen, mistake.played)} gespielt. Besser war ${mistake.better}.`),
+        h('p', {}, `Du hast „${sayMove(mistake.fen, mistake.played)}“ gespielt. Besser war „${sayMove(mistake.fen, mistake.better)}“.`),
         h(
           'div',
           { class: 'segmented' },

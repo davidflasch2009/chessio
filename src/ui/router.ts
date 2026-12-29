@@ -2,22 +2,28 @@ import type { App, Screen } from './app'
 import { h } from './dom'
 import { GameScreen, GameSetupScreen } from './game'
 import { GamesScreen } from './games'
-import { ChapterScreen, HomeScreen } from './home'
+import { HomeScreen, PlayScreen, PositionsScreen, PracticeScreen } from './home'
+import { LessonScreen } from './lesson'
 import { ReviewGameScreen } from './review'
 import { InfoScreen, SettingsScreen } from './settings'
-import { mixedAvailable, MixedScreen, ReviewScreen, UnitScreen } from './training'
+import { mixedAvailable, MixedScreen, ReviewScreen } from './training'
 
 /** Hash-Routen. Unbekannte oder veraltete Adressen führen zur Startseite. */
 function open(app: App, hash: string): Screen | null {
   const [name = '', ...args] = hash.replace(/^#\/?/, '').split('/').map(safeDecode)
   const { index, store } = app
+  const lesson = index.lesson(args[0] ?? '')
   switch (name) {
     case '':
       return new HomeScreen(app)
-    case 'kapitel':
-      return index.chapter(args[0] ?? '') ? new ChapterScreen(app, args[0]!) : null
-    case 'einheit':
-      return index.unit(args[0] ?? '') ? new UnitScreen(app, args[0]!) : null
+    case 'lektion':
+      return lesson ? new LessonScreen(app, lesson) : null
+    case 'training':
+      return new PracticeScreen(app)
+    case 'spielen':
+      return new PlayScreen(app)
+    case 'stellungen':
+      return new PositionsScreen(app)
     case 'wiederholen':
       return ReviewScreen.create(app)
     case 'ueben': {
@@ -29,7 +35,7 @@ function open(app: App, hash: string): Screen | null {
     case 'test':
       return new GameSetupScreen(app, null)
     case 'bot':
-      return index.unit(args[0] ?? '') ? new GameSetupScreen(app, args[0]!) : null
+      return lesson ? new GameSetupScreen(app, lesson) : null
     case 'partie':
       return store.sessions.game ? new GameScreen(app, store.sessions.game) : null
     case 'partien':
@@ -69,7 +75,7 @@ export function startRouter(app: App, root: HTMLElement): void {
   addEventListener('hashchange', render)
   // Kommt die App aus dem Hintergrund zurück, können inzwischen Stellungen fällig sein.
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden || !(current instanceof HomeScreen)) return
+    if (document.hidden || !(current instanceof HomeScreen || current instanceof PracticeScreen)) return
     const top = scrollY
     render()
     scrollTo(0, top)

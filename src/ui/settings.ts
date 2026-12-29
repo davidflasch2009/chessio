@@ -2,11 +2,11 @@ import { reportsAsText } from '../core/reports'
 import { APPEARANCES } from '../core/state'
 import { BackupError, createBackup, parseBackup } from '../storage/backup'
 import type { App, Screen } from './app'
+import { newMoves } from '../core/path'
 import { setAppearance } from './appearance'
 import { button, confirmDialog, h, toast } from './dom'
 import { levelChoice } from './game'
 import { copyText, header, pathText, segmented } from './parts'
-import { count } from './training'
 
 export const SOURCE_URL = 'https://github.com/davidflasch2009/chessio'
 
@@ -138,14 +138,12 @@ export class SettingsScreen implements Screen {
   private async importBackup(file: File): Promise<void> {
     try {
       const { data, exportedAt } = parseBackup(await file.text())
-      const passed = data.units.filter((u) => u.passedAt).length
       const date = exportedAt ? new Date(exportedAt).toLocaleString('de-DE') : 'unbekannt'
       const ok = await confirmDialog(
         'Backup einspielen?',
         [
           `Gesichert am: ${date}`,
-          `Geschaffte Einheiten: ${passed}`,
-          `Gelernte Stellungen: ${data.cards.length}`,
+          `Gelernte Züge: ${data.cards.filter((c) => c.memory).length}`,
           `Partien: ${data.games.length}`,
           `Meldungen: ${data.reports.length}`,
           '',
@@ -190,8 +188,8 @@ export class InfoScreen implements Screen {
 
   constructor(app: App) {
     const link = (label: string, href: string) => h('a', { href, target: '_blank', rel: 'noopener' }, label)
-    const { chapters } = app.index.course
-    const units = chapters.reduce((sum, c) => sum + c.units.length, 0)
+    const { lessons } = app.index
+    const moves = lessons.reduce((sum, lesson) => sum + newMoves(lesson), 0)
     this.element = h(
       'main',
       { class: 'screen page' },
@@ -199,7 +197,7 @@ export class InfoScreen implements Screen {
       h(
         'div',
         { class: 'content' },
-        h('p', {}, `Chessio ${__APP_VERSION__} ist ein Eröffnungstrainer für die Italienische Partie: ${count(chapters.length, 'Kapitel', 'Kapitel')} mit ${units} Einheiten.`),
+        h('p', {}, `Chessio ${__APP_VERSION__} ist ein Eröffnungstrainer für die Italienische Partie: ${lessons.length} kleine Lektionen mit ${moves} Zügen.`),
         h('h2', {}, 'Woher die Daten kommen'),
         h('p', {}, 'Die Häufigkeiten der Züge stammen aus der offenen Datenbank von Lichess (Blitz und Rapid, Wertung unter 1400). Die Bewertungen hat Stockfish berechnet. Die Erklärungen hat eine KI geschrieben, jede konkrete Aussage wurde am Brett oder mit Stockfish geprüft.'),
         h('h2', {}, 'Lizenz'),

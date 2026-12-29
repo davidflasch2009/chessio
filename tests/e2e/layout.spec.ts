@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { board, course, firstUnit, open, play, status, unitUrl, waitFor } from './helpers'
+import { board, card, index, lessonUrl, open, restore, secondLesson, solve, startLesson, state, tasks, waitFor } from './helpers'
 
 /** Kein seitliches Scrollen, nichts ragt aus dem Bild, Knöpfe sind groß genug und überdecken sich nicht. */
 async function checkLayout(page: Page, name: string): Promise<void> {
@@ -11,7 +11,7 @@ async function checkLayout(page: Page, name: string): Promise<void> {
     if (document.documentElement.scrollWidth > width) found.push('seitliches Scrollen')
     if (document.documentElement.scrollHeight > height + 1) found.push('Seite scrollt als Ganzes')
     const label = (e: Element) => `${e.className || e.tagName} „${(e.textContent ?? '').trim().slice(0, 30)}“`
-    for (const element of document.querySelectorAll('.content, .panel-body')) {
+    for (const element of document.querySelectorAll('.content, .panel-body, .card')) {
       if (element.scrollWidth > element.clientWidth + 1) found.push(`${label(element)} läuft zur Seite über`)
     }
     const visible = (e: Element) => {
@@ -27,7 +27,7 @@ async function checkLayout(page: Page, name: string): Promise<void> {
       if (t.width < 43.5 || t.height < 43.5) found.push(`${label(element)} ist zu klein (${Math.round(t.width)}×${Math.round(t.height)})`)
     }
     // Feste Bereiche dürfen sich nie überlappen.
-    const zones = [...document.querySelectorAll('.header, .board, .panel, .actions, .content')].filter(visible)
+    const zones = [...document.querySelectorAll('.header, .lesson-bar, .card, .board, .panel, .actions, .content, .tabs')].filter(visible)
     zones.forEach((a, i) =>
       zones.slice(i + 1).forEach((b) => {
         const [p, q] = [a.getBoundingClientRect(), b.getBoundingClientRect()]
@@ -50,12 +50,15 @@ async function checkLayout(page: Page, name: string): Promise<void> {
 
 const screens: [string, string][] = [
   ['Start', '#/'],
-  ...course.chapters.map((c): [string, string] => [`Kapitel ${c.id}`, `#/kapitel/${c.id}`]),
-  ['Testpartie', '#/test'],
+  ['Üben', '#/training'],
+  ['Spielen', '#/spielen'],
+  ['Ganze Partie', '#/test'],
+  ['Ab gelernter Stellung', '#/stellungen'],
+  ['Partie ab Stellung', `#/bot/${encodeURIComponent(secondLesson.id)}`],
   ['Meine Partien', '#/partien'],
   ['Einstellungen', '#/einstellungen'],
   ['Info', '#/info'],
-  ['Einheit', unitUrl(firstUnit.unit.id)],
+  ['Lektion', lessonUrl(secondLesson)],
 ]
 
 const isDark = (page: Page) =>
@@ -68,6 +71,9 @@ const choose = async (page: Page, name: string) => {
 
 for (const look of ['Dunkel', 'Hell'] as const) {
   test(`Alle Bildschirme passen ins Bild (${look})`, async ({ page }) => {
+    // Mit Fortschritt, damit auch Haken, Hinweise und Listen zu sehen sind.
+    const cards = index.lessons.slice(0, 8).flatMap((l) => tasks(l).map((t) => card(t.chapterId, t.moves.slice(0, t.ply), 60_000)))
+    await restore(page, state({ cards }))
     await choose(page, look)
     for (const [name, hash] of screens) {
       await open(page, hash)
@@ -91,17 +97,19 @@ test('Dunkel ist der Normalfall, „Automatisch“ folgt dem Gerät', async ({ p
 })
 
 test('Das Brett verrutscht nie, auch bei langen Texten', async ({ page }) => {
-  const { moves } = firstUnit.unit
-  await open(page, unitUrl(firstUnit.unit.id))
-  await waitFor(page, moves, 0)
+  // Die Lektion mit der längsten kurzen Erklärung.
+  const length = (l: (typeof index.lessons)[number]) =>
+    Math.max(...l.lines.flatMap((line) => line.cards.map((id) => index.node(line.chapterId, id.slice(id.indexOf('|') + 1))!.move!.short.length)))
+  const lesson = [...index.lessons].sort((a, b) => length(b) - length(a))[0]!
+  await open(page, lessonUrl(lesson))
   const start = await board(page).boundingBox()
-  await page.getByRole('button', { name: 'Mehr' }).click()
-  await checkLayout(page, 'Mehr')
-  expect(await board(page).boundingBox()).toEqual(start)
-  for (let i = 0; i < 6; i += 2) {
-    await waitFor(page, moves, i)
-    await expect(status(page)).toContainText('Spiel ')
-    await play(page, moves[i]!, 'drag')
+  for (const task of tasks({ ...lesson, lines: lesson.lines.slice(0, 1) })) {
+    await waitFor(page, task.moves, task.ply)
+    await expect(page.getByRole('button', { name: 'Warum?' })).toBeVisible()
+    await checkLayout(page, lesson.id)
+    expect(await page.locator('.card').evaluate((e) => e.scrollHeight - e.clientHeight), 'Text passt ganz ins Feld').toBeLessThanOrEqual(1)
+    expect(await board(page).boundingBox()).toEqual(start)
+    await solve(page, task, 'drag')
     expect(await board(page).boundingBox()).toEqual(start)
     expect(await page.evaluate(() => [scrollX, scrollY])).toEqual([0, 0])
   }
@@ -120,10 +128,6 @@ test('Scrollen geht, aber ohne sichtbaren Balken', async ({ page }) => {
   const hidden = { moved: true, bar: 'none', space: 0 }
   await open(page)
   expect(await scrolls('.content')).toEqual(hidden)
-  await page.setViewportSize({ width: 375, height: 553 })
-  await open(page, unitUrl(firstUnit.unit.id))
-  await page.getByRole('button', { name: 'Mehr' }).click()
-  expect(await scrolls('.panel-body')).toEqual(hidden)
 })
 
 test('Passt auch auf kleine iPhones und an den Laptop', async ({ page }) => {
@@ -132,7 +136,7 @@ test('Passt auch auf kleine iPhones und an den Laptop', async ({ page }) => {
     { width: 1280, height: 720 },
   ]) {
     await page.setViewportSize(size)
-    for (const hash of ['#/', unitUrl(firstUnit.unit.id)]) {
+    for (const hash of ['#/', '#/training', '#/spielen', lessonUrl(startLesson), lessonUrl(secondLesson)]) {
       await open(page, hash)
       await checkLayout(page, `${size.width}×${size.height} ${hash}`)
     }

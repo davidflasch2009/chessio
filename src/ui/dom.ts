@@ -40,7 +40,8 @@ export function openDialog(title: string, build: (close: () => void) => Child[])
     dialog.remove()
   }
   dialog.addEventListener('cancel', () => dialog.remove())
-  dialog.append(h('h2', {}, title), ...build(close).filter((c): c is Node | string => !!c))
+  // Die Überschrift bekommt den Fokus, sonst wäre gleich der erste Knopf umrandet.
+  dialog.append(h('h2', { tabindex: '-1', autofocus: true }, title), ...build(close).filter((c): c is Node | string => !!c))
   document.body.append(dialog)
   dialog.showModal()
 }

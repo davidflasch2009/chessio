@@ -1,10 +1,9 @@
 import type { BotLevel } from './bot'
-import type { MixedSnapshot, ReviewSnapshot } from './flow'
+import type { LessonSnapshot, MixedSnapshot, ReviewSnapshot } from './flow'
 import type { GameMistake } from './gameReview'
 import type { Grade } from './grading'
 import type { ImportedGame } from './importGames'
 import type { StoredCard } from './learning'
-import type { UnitProgress } from './progress'
 import type { Report } from './reports'
 
 export type Appearance = 'dunkel' | 'hell' | 'auto'
@@ -18,8 +17,6 @@ export interface Settings {
   selfPaced: boolean
   sound: boolean
   appearance: Appearance
-  /** Von Hand geöffnete Zusatzkapitel. */
-  openedChapters: string[]
   firstUseAt: number
   lastExportAt: number | null
 }
@@ -30,7 +27,6 @@ export const defaultSettings = (now: number): Settings => ({
   selfPaced: false,
   sound: true,
   appearance: 'dunkel',
-  openedChapters: [],
   firstUseAt: now,
   lastExportAt: null,
 })
@@ -59,18 +55,18 @@ export interface GameRecord extends ImportedGame {
 }
 
 export interface Sessions {
+  lesson: LessonSnapshot | null
   review: ReviewSnapshot | null
   mixed: MixedSnapshot | null
   game: BotGame | null
 }
 
-export const emptySessions = (): Sessions => ({ review: null, mixed: null, game: null })
+export const emptySessions = (): Sessions => ({ lesson: null, review: null, mixed: null, game: null })
 
 export interface AppData {
   settings: Settings
   sessions: Sessions
   cards: StoredCard[]
-  units: UnitProgress[]
   reports: Report[]
   games: GameRecord[]
 }

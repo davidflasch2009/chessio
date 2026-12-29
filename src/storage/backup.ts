@@ -59,14 +59,6 @@ const all =
 const attempt = nullable(
   record({ first: nullable((v) => v === 'good' || v === 'hard' || v === 'again'), hintUsed: bool, hadRed: bool }),
 )
-const unitSnapshot = record({
-  unitId: str,
-  part: (v) => v === 'learn' || v === 'play',
-  position: num,
-  autoUntil: num,
-  clean: bool,
-  attempt,
-})
 const level: Check = (v) => typeof v === 'string' && v in BOT_LEVELS
 
 const DATA = {
@@ -76,11 +68,19 @@ const DATA = {
     selfPaced: bool,
     sound: bool,
     appearance: optional((v) => typeof v === 'string' && v in APPEARANCES),
-    openedChapters: list(str),
     firstUseAt: num,
     lastExportAt: nullable(num),
   }),
   sessions: record({
+    lesson: nullable(
+      record({
+        lessonId: str,
+        phase: (v) => v === 'teach' || v === 'play' || v === 'redo',
+        todo: list(num),
+        redo: list(num),
+        attempt,
+      }),
+    ),
     review: nullable(
       record({
         current: nullable(str),
@@ -115,7 +115,6 @@ const DATA = {
       ),
     }),
   ),
-  units: list(record({ id: str, passedAt: nullable(num), snapshot: nullable(unitSnapshot), updatedAt: num })),
   reports: list(record({ id: str, createdAt: num, fen: str, path: list(str), move: str, shownText: str, note: str })),
   games: list(
     record({
@@ -146,8 +145,7 @@ const DATA = {
 const LABELS: Record<keyof AppData, string> = {
   settings: 'Einstellungen',
   sessions: 'angefangene Übungen',
-  cards: 'Karten',
-  units: 'Fortschritt',
+  cards: 'Fortschritt',
   reports: 'Meldungen',
   games: 'Partien',
 }
@@ -174,6 +172,6 @@ export function parseBackup(text: string): { exportedAt: string; data: AppData }
   for (const key of Object.keys(DATA) as (keyof AppData)[]) {
     if (!DATA[key](data[key])) throw new BackupError(`Im Backup stimmt etwas nicht: ${LABELS[key]}.`)
   }
-  const { settings, sessions, cards, units, reports, games } = data
-  return { exportedAt: String(file.exportedAt ?? ''), data: { settings, sessions, cards, units, reports, games } }
+  const { settings, sessions, cards, reports, games } = data
+  return { exportedAt: String(file.exportedAt ?? ''), data: { settings, sessions, cards, reports, games } }
 }

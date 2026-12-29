@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { hasOwnMove, MixedFlow, ReviewQueue, REDO_GAP } from '../../src/core/flow'
+import type { Lesson } from '../../src/core/course'
+import { MixedFlow, ReviewQueue, REDO_GAP } from '../../src/core/flow'
 import { Attempt, dueCards, dueSoon, newCard, Scheduler } from '../../src/core/learning'
-import { isUnlocked, learnedChapters, nextAction, nextUnit, type UnitProgress } from '../../src/core/progress'
+import { learnedChapters, lessonDone, nextLesson } from '../../src/core/progress'
 import { seededRng } from '../../src/core/random'
 import { course, index } from './helpers'
 
@@ -14,7 +15,6 @@ describe('Erster Versuch', () => {
     expect(attempt.record('red')).toBe('again')
     expect(attempt.record('green')).toBeNull()
     expect(attempt.outcome).toBe('again')
-    expect(attempt.clean).toBe(false)
   })
 
   it('Hinweis und danach Grün ergibt Hard, mit Stufe 1 und Stufe 2', () => {
@@ -22,15 +22,13 @@ describe('Erster Versuch', () => {
       const attempt = new Attempt()
       for (let i = 0; i < hints; i++) attempt.hint()
       expect(attempt.record('green')).toBe('hard')
-      expect(attempt.clean).toBe(false)
     }
   })
 
-  it('Blau und danach Kurszug ergibt Hard und gilt nicht als Fehler', () => {
+  it('Blau und danach Kurszug ergibt Hard', () => {
     const attempt = new Attempt()
     expect(attempt.record('blue')).toBe('hard')
     expect(attempt.record('green')).toBeNull()
-    expect(attempt.clean).toBe(true)
   })
 
   it('Grün ohne Hinweis ergibt Good', () => {
@@ -177,41 +175,36 @@ describe('Gemischt', () => {
   })
 })
 
-describe('Weiter-Knopf und Freischaltung', () => {
-  it('gilt erst nach dem ersten eigenen Zug als angefangen', () => {
-    const at = (position: number, autoUntil: number) => ({ unitId: 'u', part: 'play' as const, position, autoUntil, clean: true, attempt: null })
-    // Der Weg läuft bis Halbzug 5, dann zieht Schwarz. Erst Halbzug 6 spielt Weiß selbst.
-    expect([0, 5, 6, 7].map((p) => hasOwnMove(at(p, 5), 'white'))).toEqual([false, false, false, true])
-    expect([0, 1].map((p) => hasOwnMove(at(p, 0), 'white'))).toEqual([false, true])
-    expect([5, 6].map((p) => hasOwnMove(at(p, 5), 'black'))).toEqual([false, true])
-    expect(hasOwnMove({ ...at(0, 5), attempt: { first: null, hintUsed: true, hadRed: false } }, 'white')).toBe(true)
+describe('Nächste Lektion', () => {
+  const [first, second, third] = index.lessons
+  const rated = (...lessons: (Lesson | undefined)[]) => {
+    const ids = new Set(lessons.flatMap((l) => l!.lines.flatMap((line) => line.cards)))
+    return (id: string) => ids.has(id)
+  }
+
+  it('ist die erste offene auf dem Weg', () => {
+    expect(nextLesson(index, rated(), null)).toBe(first)
+    expect(nextLesson(index, rated(first), null)).toBe(second)
+    expect(nextLesson(index, rated(first, third), null)).toBe(second)
+    expect(nextLesson(index, () => true, null)).toBeNull()
   })
 
-  it('nimmt die Reihenfolge aus dem Bauplan', () => {
-    expect(nextAction({ started: 'u', due: 99, next: 'n' })).toEqual({ type: 'resume', unitId: 'u' })
-    expect(nextAction({ started: null, due: 5, next: 'n' })).toEqual({ type: 'review' })
-    expect(nextAction({ started: null, due: 4, next: 'n' })).toEqual({ type: 'unit', unitId: 'n' })
-    expect(nextAction({ started: null, due: 1, next: null })).toEqual({ type: 'review' })
-    expect(nextAction({ started: null, due: 0, next: null })).toEqual({ type: 'mixed' })
+  it('ist die angefangene, solange es sie noch gibt', () => {
+    const started = (lessonId: string) => ({ lessonId, phase: 'teach' as const, todo: [1], redo: [], attempt: null })
+    expect(nextLesson(index, rated(), started(third!.id))).toBe(third)
+    expect(nextLesson(index, rated(), started('gibt es nicht'))).toBe(first)
   })
 
-  const passed = (ids: string[]) =>
-    new Map<string, UnitProgress>(ids.map((id) => [id, { id, passedAt: 1, snapshot: null, updatedAt: 1 }]))
-
-  it('öffnet Zusatzkapitel bei je 80 % in den ersten beiden Kapiteln oder von Hand', () => {
-    const bonus = course.chapters.find((c) => c.bonus)!
-    const [one, two] = ['fried-liver', 'ruhig'].map((id) => index.chapter(id)!.units.map((u) => u.id))
-    const part = (ids: string[], share: number) => ids.slice(0, Math.ceil(ids.length * share))
-    expect(isUnlocked(course, bonus, passed([]), [])).toBe(false)
-    expect(isUnlocked(course, bonus, passed(one!), [])).toBe(false)
-    expect(isUnlocked(course, bonus, passed([...part(one!, 0.8), ...part(two!, 0.8)]), [])).toBe(true)
-    expect(isUnlocked(course, bonus, passed([]), [bonus.id])).toBe(true)
+  it('zählt Züge aus Version 1 mit, auch wenn sie in einer anderen Lektion stehen', () => {
+    // In Version 1 hat eine ganze Variante auf einmal gezählt. Der Fortschritt hängt an den Karten.
+    const cards = new Set(second!.lines.flatMap((l) => l.cards).slice(0, 1))
+    expect(lessonDone(second!, (id) => cards.has(id))).toBe(false)
+    expect(lessonDone(second!, rated(second))).toBe(true)
   })
 
-  it('beginnt mit der häufigsten Variante und hält Zusatzkapitel zurück', () => {
-    const all = course.chapters.filter((c) => !c.bonus).flatMap((c) => c.units)
-    expect(nextUnit(course, new Map(), [])!.unit.reach).toBe(Math.max(...all.map((u) => u.reach)))
-    expect(nextUnit(course, passed(all.map((u) => u.id)), ['evans'])!.chapter.id).toBe('evans')
-    expect(learnedChapters(course, passed([all[0]!.id]))).toHaveLength(1)
+  it('öffnet „Gemischt“ erst mit einem eigenen Zug nach den Anfangszügen', () => {
+    const card = (chapterId: string, memory: unknown) => ({ chapterId, memory })
+    expect(learnedChapters(course, [card('start', {}), card('ruhig', null)])).toEqual([])
+    expect(learnedChapters(course, [card('start', {}), card('ruhig', {}), card('fried-liver', {})])).toEqual(['fried-liver', 'ruhig'])
   })
 })

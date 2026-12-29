@@ -108,11 +108,6 @@ export class Attempt {
     return this.first
   }
 
-  /** Geschafft heißt: ohne Rot und ohne Hinweis. Blau ist erlaubt. */
-  get clean(): boolean {
-    return !this.hadRed && !this.hintUsed
-  }
-
   get state(): AttemptState {
     return { first: this.first, hintUsed: this.hintUsed, hadRed: this.hadRed }
   }

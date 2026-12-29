@@ -2,7 +2,8 @@
 
 Eröffnungstrainer fürs iPhone, Italienische Partie für Weiß. Der verbindliche Plan steht in
 [CHESSIO_BAUPLAN.md](CHESSIO_BAUPLAN.md). Lies ihn ganz, bevor du etwas änderst. Eigene Entscheidungen
-stehen in [ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md), Bedienung und Entwicklung in [README.md](README.md).
+stehen in [ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md). Der Abschnitt „Lernweg (Version 2)“ dort ersetzt Teile des Plans. Bedienung und
+Entwicklung stehen in [README.md](README.md).
 
 ## Arbeitsregeln (Abschnitt 0 des Plans)
 

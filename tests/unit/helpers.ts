@@ -2,6 +2,7 @@ import { Chess } from 'chess.js'
 import type { Analyzer, EngineLine, SearchLimits, SearchResult } from '../../src/core/analysis'
 import { posKey, START_FEN, type Side } from '../../src/core/chess'
 import { CourseIndex, type Course, type CourseMove, type CourseNode } from '../../src/core/course'
+import { buildStages } from '../../src/core/path'
 import courseData from '../../src/course.json'
 
 export const course = courseData as unknown as Course
@@ -60,7 +61,7 @@ export function miniCourse(side: Side, startMoves: string[], lines: string[][]):
       chess.move(san)
     })
   }
-  return {
+  const course = {
     id: 'mini',
     side,
     startMoves,
@@ -82,4 +83,5 @@ export function miniCourse(side: Side, startMoves: string[], lines: string[][]):
       },
     ],
   }
+  return { ...course, stages: buildStages(course) }
 }
