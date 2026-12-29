@@ -1,0 +1,34 @@
+// Zwei Stellen, an denen ein falscher Zug alles kostet: 6...Qh4 mit Bg4 und der wilde Zug 5...Nd4 mit b5.
+
+## Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Qh4 Bxd5 Bg4 | g3
+S: Dein Bauer greift die schwarze Dame auf h4 an. Deine eigene darf ruhig noch einen Zug angegriffen bleiben.
+M: Nimmt Schwarz deine Dame mit Bxd1, holst du dir mit gxh4 die andere. Dann bist du immer noch eine Figur und einen Bauern vorn. Meistens weicht die Dame nach h3 aus. Dort greifst du sie mit Ng5 gleich wieder an, und auf g2 kann sie nicht schlagen, weil dein Läufer von d5 aus bis dorthin schaut. Den Turm auf h8 hebst du dir für später auf.
+P: g2g3 g3h4 g4d1 d5g2
+F: g2
+C: attacks g3 h4; attacks g4 d1; attacks g3 h4 @ Bxd1; attacks g5 h3 @ Qh3 Ng5; defends d5 g2; attacks f7 h8
+X Bf3: Schwarz spielt Bc5 und droht Matt auf f2. Rochierst du, tauscht Schwarz auf f3 ab, und Rf8 greift deinen Springer auf f7 an. Du stehst noch auf Gewinn, aber dein Vorteil ist kleiner geworden.
+XP Bf3: f8c5 h4f2 h8f8
+XC Bf3: threatens Qxf2# @ Bc5; attacks f8 f7 @ Bc5 O-O Bxf3 Qxf3 Rf8
+X Bxc6+: Schwarz schlägt mit bxc6 zurück, und deine Dame ist weiter angegriffen. Holst du dir jetzt den Turm, nimmt Bxd1 deine Dame. Schwarz steht auf Gewinn.
+XP Bxc6+: b7c6 g4d1
+XC Bxc6+: attacks b7 c6; attacks g4 d1; attacks g4 d1 @ bxc6 Nxh8
+X Qxg4: Die schwarze Dame schlägt mit Qxg4 deine. Du hast dafür nur leichte Figuren, und Nb4 greift gleich danach deinen Läufer auf d5 und den Bauern auf c2 an. Schwarz steht auf Gewinn.
+XP Qxg4: h4g4 c6b4 b4c2
+XC Qxg4: attacks h4 g4; attacks b4 d5 @ Qxg4 O-O Nb4; attacks b4 c2 @ Qxg4 O-O Nb4
+Z: Auf Qh3 spielst du Ng5, dann verschwinden beide Damen. Auf Qh5 schiebst du f3 dazwischen, und deine Dame ist nicht mehr angegriffen. Mit einer Figur mehr bringt dich danach jeder Tausch näher an den Sieg.
+ZP: f7g5 f2f3 e1g1
+
+## Nf6 Ng5 d5 exd5 Nd4 c3 b5 Bf1 Nxd5 cxd4 Qxg5 Bxb5+ Kd8 | O-O
+S: Mit der Rochade deckt dein König den Bauern auf g2. Genau den hatte die schwarze Dame im Visier.
+M: Ohne die Rochade käme Qxg2, und dein Turm auf h1 wäre gleich mit angegriffen. Schwarz sammelt jetzt seine Figuren gegen g2. Auf Bh3 oder Bb7 stellst du deine Dame nach f3, dann ist der Bauer zweimal gedeckt. Greift Rb8 deinen Läufer an, geht er nach c6. Du hast einen Bauern mehr und stehst etwas besser, denn der schwarze König hat seine Rochade verloren.
+P: e1g1 g5g2 d1f3 b5c6
+F: g2
+C: castles; defends g1 g2; attacks g5 g2; threatens Qxg2 @vor; attacks g2 h1 @vor -- Qxg2; defends f3 g2 @ Bh3 Qf3; defends f3 g2 @ Bb7 Qf3; attacks b8 b5 @ Rb8
+X Bc6: Dein Läufer greift Springer und Turm an, aber Schwarz ist schneller: Qxg2 greift deinen Turm an. Geht er nach f1, trifft ihn dort Ba6. Dein König sitzt in der Mitte fest, und Schwarz steht klar auf Gewinn.
+XP Bc6: g5g2 c8a6 a6f1
+XC Bc6: attacks c6 d5; attacks c6 a8; attacks g2 h1 @ Qxg2; attacks a6 f1 @ Qxg2 Rf1 Ba6
+X d3: Dein Läufer auf c1 greift nun die Dame an, doch sie zieht einfach weiter und schlägt auf g2. Danach holt sie sich auch noch deinen Turm auf h1, und zwar mit Schach. Schwarz steht klar auf Gewinn.
+XP d3: g5g2 g2h1
+XC d3: attacks c1 g5; attacks g2 h1 @ Qxg2; check @ Qxg2 Bc6 Qxh1+
+Z: Pass zuerst auf g2 auf und bring dafür bald die Dame nach f3. Ist der Bauer sicher, öffnest du mit d3 deinem Läufer auf c1 den Weg und stellst den Springer nach c3.
+ZP: d1f3 d2d3 b1c3

@@ -1,0 +1,19 @@
+// Die drei Anfangszüge. Sie gelten für alle Kapitel. Die Zugfolge beginnt hier bei Zug 1.
+##  | e4
+S: Dein Bauer besetzt die Mitte und macht Platz für Läufer und Dame.
+M: Wer die Mitte hat, dessen Figuren kommen schneller überall hin. Der Läufer auf f1 und die Dame auf d1 haben jetzt freie Wege. Viele Gegner antworten mit e5 und stellen sich dir direkt gegenüber.
+P: e2e4 f1c4 d1h5
+C: opensLine f1 c4; opensLine d1 h5
+
+## e4 e5 | Nf3
+S: Der Springer kommt ins Spiel und greift sofort den Bauern auf e5 an.
+M: So entwickelst du eine Figur und stellst gleich eine Drohung auf. Schwarz muss sich um den Bauern auf e5 kümmern. Meistens deckt er ihn mit Nc6. Außerdem kannst du bald kurz rochieren.
+P: g1f3 f3e5
+C: develops f3; attacks f3 e5; threatens Nxe5; defends c6 e5 @ Nc6
+
+## e4 e5 Nf3 Nc6 | Bc4
+S: Der Läufer zielt auf f7, den schwächsten Punkt von Schwarz. Den Bauern dort deckt nur der König.
+M: Das ist die Italienische Partie. Dein Läufer steht aktiv und du kannst als Nächstes rochieren. Schwarz antwortet am häufigsten mit Nf6 oder Bc5. Danach entscheidet sich, welches Kapitel dieses Kurses dran ist.
+P: f1c4 c4f7
+F: f7
+C: develops c4; attacks c4 f7; defends e8 f7

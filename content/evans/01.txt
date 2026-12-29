@@ -1,0 +1,276 @@
+// Evans-Gambit, Teil 1: 4.b4 und alles nach 4...Bxb4 5.c3 Bc5.
+
+## Bc5 | b4
+S: Du bietest Schwarz absichtlich einen Bauern an und greifst damit den Läufer auf c5 an. So ein Angebot in der Eröffnung heißt Gambit.
+M: Nimmt Schwarz den Bauern mit Läufer oder Springer, greifst du diese Figur mit c3 an, und sie muss noch einmal ziehen. In dieser Zeit stellst du mit d4 einen Bauern in die Mitte und machst deinem Läufer auf c1 den Weg frei. Dein Lohn für den Bauern heißt also: Zeit, Mitte und freie Wege für die Läufer. Ehrlich gesagt steht es nur ausgeglichen, wenn Schwarz sich gut verteidigt. Übersieht Schwarz aber deinen Angriff, nimmst du mit bxc5 einen ganzen Läufer.
+P: b2b4 b4c5 c2c3 d2d4
+C: attacks b4 c5; attacks c5 b4; attacks c6 b4; attacks c3 b4 @ Bxb4 c3; attacks c3 b4 @ Nxb4 c3; opensLine c1 g5 @ Bxb4 c3 Bc5 d4; threatens bxc5
+
+## Bc5 b4 Bxb4 | c3
+S: Dein Bauer greift den Läufer auf b4 an und deckt gleichzeitig das Feld d4. Dort soll als Nächstes dein d-Bauer hin.
+M: Schwarz hat einen Bauern mehr, muss mit dem Läufer jetzt aber schon zum dritten Mal ziehen. Genau für diese Zeit hast du den Bauern gegeben. Meistens geht der Läufer mit Bc5 zurück, und dann greift ihn d4 gleich noch einmal an. Auch nach Ba5, Be7 oder Bd6 ist d4 dein nächster Zug.
+P: c2c3 c3b4 c3d4 d2d4
+F: d4
+C: attacks c3 b4; defends c3 d4; threatens cxb4; attacks d4 c5 @ Bc5 d4
+X O-O: Schwarz greift mit Nf6 den Bauern auf e4 an und holt ihn sich wenig später auch. Du bekommst dafür nur den auf e5. Dir fehlt also weiter ein Bauer, und Schwarz steht besser.
+XP O-O: g8f6 f6e4
+XC O-O: attacks f6 e4 @ Nf6; attacks f6 e4 @ Nf6 c3 Be7 d4; attacks d4 e5 @ Nf6 c3 Be7 d4 Nxe4
+X a3: Der Läufer geht nach a5 und steht dort sicher. Dein Bauer am Rand hilft dir jetzt nicht weiter. Danach greift Nf6 den Bauern auf e4 an. Schwarz steht besser, denn dir fehlt ein Bauer.
+XP a3: b4a5 g8f6 f6e4
+XC a3: attacks a3 b4; attacks f6 e4 @ Ba5 O-O Nf6
+X Bb2: Dein Läufer zielt auf e5, aber Schwarz deckt den Bauern mit d6 ein zweites Mal. Danach greift Nf6 den Bauern auf e4 an. Dir fehlt ein Bauer, und du hast kaum etwas dafür. Schwarz steht besser.
+XP Bb2: d7d6 d6e5 g8f6
+XC Bb2: attacks b2 e5; defends c6 e5; defends d6 e5 @ d6; attacks f6 e4 @ d6 O-O Nf6
+
+## Bc5 b4 Bxb4 c3 Bc5 | d4
+S: Dein Bauer greift den Läufer auf c5 und den Bauern auf e5 gleichzeitig an. Genau dafür hast du den b-Bauern gegeben.
+M: Auf d4 steht dein Bauer sicher, denn Bauer, Springer und Dame decken ihn. Zugleich ist der Weg für deinen Läufer auf c1 frei. Schwarz nimmt fast immer mit exd4, und dann rochierst du erst einmal, statt sofort zurückzuschlagen. Weicht der Läufer nach b6 aus, holst du dir mit Nxe5 einen Bauern zurück.
+P: d2d4 d4c5 d4e5 c3d4
+F: c5 e5
+C: attacks d4 c5; attacks d4 e5; threatens dxc5; defends c3 d4; defends f3 d4; defends d1 d4; opensLine c1 g5; attacks d4 e5 @ Bb6; attacks f3 e5 @ Bb6
+X Qb3: Deine Dame stellt sich hinter den Läufer, und beide zielen auf f7. Schwarz deckt den Bauern aber einfach mit Qf6 und rochiert bald. Dir fehlt ein Bauer, dein Angriff ist vorbei, und Schwarz steht besser.
+XP Qb3: d8f6 f6f7 e8g8
+XC Qb3: attacks c4 f7; defends f6 f7 @ Qf6; castles @ Qf6 a4 Nge7 O-O O-O
+X Ba3: Schwarz tauscht mit Bxa3 genau den Läufer ab, den du gejagt hast. Dein Springer muss zurückschlagen und steht dann am Rand. Danach greift Nf6 den Bauern auf e4 an, und Schwarz steht klar besser.
+XP Ba3: c5a3 b1a3 g8f6
+XC Ba3: attacks c5 a3; defends b1 a3; attacks f6 e4 @ Bxa3 Nxa3 Nf6
+
+## Bc5 b4 Bxb4 c3 Bc5 d4 exd4 | O-O
+S: Du bringst zuerst deinen König in Sicherheit. Steht er auf g1, kann ihm kein Läufer mehr von b4 aus Schach geben.
+M: Auch cxd4 wäre gut, erlaubt aber Bb4+ mit Schach. Schwarz hat im Moment zwei Bauern mehr und nimmt meistens mit dxc3 gleich noch den dritten. Das ist gefährlich, denn damit öffnet Schwarz selbst die d-Linie für deine Dame. Spielt Schwarz etwas anderes, schlägst du mit cxd4 zurück und greifst dabei den Läufer auf c5 an.
+P: e1g1 c3d4 d4c5
+C: castles; check @vor cxd4 Bb4+; opensLine d1 d5 @ dxc3; attacks c3 d4; attacks d4 c5 @ d6 cxd4; attacks d4 c5 @ Nf6 cxd4
+X Qb3: Schwarz deckt f7 mit Qe7, und deine Dame hat nichts erreicht. Danach greift Nf6 auch noch deinen Bauern auf e4 an. Schwarz hat zwei Bauern mehr und steht besser.
+XP Qb3: d8e7 e7f7 g8f6
+XC Qb3: defends e7 f7 @ Qe7; attacks f6 e4 @ Qe7 O-O Nf6
+X Nxd4: Einen Bauern hast du zurück, aber Schwarz spielt ruhig d6 und macht dem Läufer auf c8 den Weg frei. Dein Springer wird abgetauscht, und du hast keinen Angriff mehr. Schwarz hat einen Bauern mehr und steht besser.
+XP Nxd4: d7d6 c6d4 c5d4
+XC Nxd4: attacks c6 d4; attacks c5 d4; opensLine c8 g4 @ d6; attacks b7 c6 @ d6 Nxc6
+
+## Bc5 b4 Bxb4 c3 Bc5 d4 exd4 O-O dxc3 | Bxf7+
+S: Dein Läufer opfert sich auf f7 und lockt den König heraus. Nach Kxf7 gibt Qd5+ Schach und greift zugleich den Läufer auf c5 an.
+M: Das geht erst, seit Schwarz auf c3 genommen hat, denn vorher stand auf d4 ein schwarzer Bauer deiner Dame im Weg. Der Läufer auf c5 ist ungedeckt, das heißt, keine schwarze Figur könnte dort zurückschlagen. Darum bekommst du deine geopferte Figur gleich wieder. Lehnt Schwarz das Opfer mit Kf8 ab, nimmst du mit Bxg8 den Springer. In beiden Fällen kann Schwarz nicht mehr rochieren.
+P: c4f7 d1d5 f7g8
+F: c5
+C: check; attacks d1 d7 @vor; attacks e8 f7; forks d5 f7 c5 @ Kxf7 Qd5+; check @ Kxf7 Qd5+; attacks f7 g8 @ Kf8
+X Nxc3: Ein gesunder Zug, aber Schwarz bekommt Zeit für d6 und deckt damit seinen Läufer auf c5. Schwarz hat zwei Bauern mehr, du hast dafür mehr Figuren im Spiel. Das ist nur ausgeglichen, hier war mehr drin.
+XP Nxc3: d7d6 d6c5
+XC Nxc3: develops c3; defends d6 c5 @ d6
+X Qd5: Schwarz spielt Qe7 und deckt damit f7 und den Läufer auf c5 auf einmal. Danach greift Nf6 deine Dame an, und sie muss gleich wieder ziehen. Schwarz steht besser.
+XP Qd5: d8e7 e7c5 g8f6
+XC Qd5: attacks d5 f7; attacks d5 c5; defends e7 f7 @ Qe7; defends e7 c5 @ Qe7; attacks f6 d5 @ Qe7 Nxc3 Nf6
+
+## Bc5 b4 Bxb4 c3 Bc5 d4 exd4 O-O dxc3 Bxf7+ Kxf7 | Qd5+
+S: Die Dame gibt Schach und greift zugleich den ungedeckten Läufer auf c5 an. Schwarz kann nur den König retten.
+M: Das ist eine Gabel, also ein Angriff auf zwei Ziele gleichzeitig. Dazwischenstellen kann Schwarz nichts, also muss der König ziehen, und von keinem Feld aus deckt er c5. Geht er nach e8 oder f8, nimmst du mit Qxc5 den Läufer und hast deine Figur zurück. Läuft er nach e7, ist Bg5+ sogar noch stärker. Stünde ein schwarzer Bauer schon auf d6, wäre der Läufer gedeckt und der ganze Trick ginge nicht.
+P: d1d5 d5f7 d5c5
+F: c5
+C: check; forks d5 f7 c5; attacks d5 c5 @ Ke8; attacks d5 c5 @ Kf8; check @ Ke7 Bg5+; winsMaterial 6 @ Ke7 Bg5+ Ke8 Bxd8
+X Ng5+: Der König geht nach f8, und die schwarze Dame greift deinen Springer auf g5 an. Mit d6 ordnet Schwarz danach seine Stellung. Dir fehlt eine ganze Figur, und Schwarz steht auf Gewinn.
+XP Ng5+: f7f8 d8g5 d7d6
+XC Ng5+: check; attacks d8 g5 @ Kf8; defends d6 c5 @ Kf8 e5 d6
+X Ne5+: Schwarz schlägt den Springer mit Nxe5 einfach weg. Jetzt hast du schon zwei Figuren gegeben. Eine kannst du dir zurückholen, die andere ist verloren, und Schwarz steht klar auf Gewinn.
+XP Ne5+: c6e5
+XC Ne5+: check; attacks c6 e5; winsMaterial 3 @ Nxe5
+X Qb3+: Der König geht nach f8, und dein Schach hat nichts eingebracht. Den Bauern auf c3 kannst du dir zwar holen, aber dir fehlt weiter eine ganze Figur. Schwarz steht auf Gewinn.
+XP Qb3+: f7f8 b1c3
+XC Qb3+: check; attacks b3 c3; attacks b1 c3
+
+## Bc5 b4 Bxb4 c3 Bc5 d4 exd4 O-O dxc3 Bxf7+ Kxf7 Qd5+ Ke8 | Qxc5
+S: Du schlägst den ungedeckten Läufer auf c5 und hast deine geopferte Figur zurück. Auch der Bauer auf c3 ist jetzt angegriffen.
+M: Zähl ehrlich nach: Schwarz hat zwei Bauern mehr, und einen davon holst du dir gleich auf c3. Du stehst trotzdem besser, denn der schwarze König steht offen in der Mitte und darf nicht mehr rochieren. Pass jetzt auf deine Dame auf, sie steht allein weit vorn. Mit d6 kann Schwarz sie sofort angreifen. Dann geht sie mit Qxc3 zurück, gewinnt dabei den Bauern und zielt schon auf g7.
+P: d5c5 c5c3 d7d6
+C: attacks d5 c5 @vor; attacks c5 c3; attacks d6 c5 @ d6; attacks c3 g7 @ d6 Qxc3
+X Ng5: Schwarz spielt Qe7 und wehrt damit auf einen Schlag alle deine Drohungen ab. Danach vertreibt h6 deinen Springer. Dir fehlt eine ganze Figur, und Schwarz steht klar auf Gewinn.
+XP Ng5: d8e7 e7f7 h7h6
+XC Ng5: defends e7 c5 @ Qe7; defends e7 f7 @ Qe7; attacks h6 g5 @ Qe7 e5 h6
+X Bg5: Der schwarze Läufer geht nach e7, schützt seine Dame und greift deinen Läufer an. Danach werden die beiden abgetauscht. Dir fehlt weiter eine Figur, und Schwarz steht auf Gewinn.
+XP Bg5: c5e7 e7g5
+XC Bg5: attacks g5 d8; attacks e7 g5 @ Be7
+Z: Nach d6 und Qxc3 stellst du einen Turm nach e1: Er deckt e4 und steht dem König auf der e-Linie gegenüber. Der Läufer geht nach a3, der Springer nach d2. Bietet Schwarz mit Qf6 den Damentausch an, greif die Dame lieber mit e5 an, denn ohne Damen zählt vor allem, dass Schwarz einen Bauern mehr hat.
+ZP: c5c3 f1e1 c1a3
+
+## Bc5 b4 Bxb4 c3 Bc5 d4 exd4 O-O dxc3 Bxf7+ Kxf7 Qd5+ Kf8 | Qxc5+
+S: Du nimmst den Läufer auf c5, und zwar mit Schach. Damit hast du deine geopferte Figur zurück.
+M: Auf f8 steht der König auf derselben Diagonale wie deine Dame, darum gibt sie hier auch noch Schach. Am besten stellt Schwarz d6 dazwischen und greift dabei deine Dame an. Nimm dann mit Qxc3 den nächsten Bauern. Schwarz hat danach noch einen Bauern mehr. Du stehst trotzdem besser, denn der König kann nicht mehr rochieren und steht seinem Turm auf h8 im Weg.
+P: d5c5 c5f8 c5c3 d7d6
+C: check; attacks d5 c5 @vor; attacks c5 f8; attacks c5 c3; attacks d6 c5 @ d6; attacks c5 c3 @ d6
+X Qh5: Von h5 aus zielt deine Dame zwar weiter auf c5, aber Schwarz deckt den Läufer mit d6. Danach greift Nf6 deine Dame an. Dir fehlt eine ganze Figur, und Schwarz steht klar auf Gewinn.
+XP Qh5: d7d6 d6c5 g8f6
+XC Qh5: attacks h5 c5; defends d6 c5 @ d6; attacks f6 h5 @ d6 Nxc3 Nf6
+X Ng5: Du drohst Matt auf f7, aber Schwarz deckt das Feld einfach mit Qe7. Danach vertreibt h6 deinen Springer. Dir fehlt eine ganze Figur, und Schwarz steht klar auf Gewinn.
+XP Ng5: d8e7 e7f7 h7h6
+XC Ng5: mate @ -- Qf7#; defends e7 f7 @ Qe7; attacks h6 g5 @ Qe7 Nxc3 h6
+X Qf5+: Schwarz wehrt das Schach mit Nf6 ab und bringt dabei einen Springer ins Spiel. Der holt sich bald den Bauern auf e4. Dein Vorteil ist weg, und es steht nur noch ausgeglichen.
+XP Qf5+: g8f6 f6e4
+XC Qf5+: check; develops f6 @ Nf6; attacks f6 e4 @ Nf6
+Z: Nach d6 nimmst du mit der Dame den Bauern auf c3 und stellst den Läufer nach b2. Dann stehen Dame und Läufer hintereinander auf der Diagonale nach g7, direkt neben dem schwarzen König. Der Springer geht nach d2 und deckt e4, und danach kommen die Türme in die Mitte.
+ZP: c5c3 c1b2 b1d2
+
+## Bc5 b4 Bxb4 c3 Bc5 d4 exd4 O-O dxc3 Bxf7+ Kxf7 Qd5+ Ke7 | Bg5+
+S: Dein Läufer gibt Schach und zielt durch den König hindurch auf die Dame auf d8. Weicht der König aus, nimmst du sie.
+M: So etwas heißt Spieß: Die vordere Figur muss weg, und die dahinter geht verloren. Den Läufer auf c5 könntest du auch sofort nehmen, aber so bekommst du viel mehr. Um die Dame zu retten, muss Schwarz Nf6 dazwischenstellen, und dieser Springer ist dann gefesselt, er darf also nicht wegziehen. Mit e5 greifst du ihn ein zweites Mal an und drohst exf6+. Der Läufer auf c5 ist dabei immer noch ungedeckt, und du stehst auf Gewinn.
+P: c1g5 g5d8 e4e5 d5c5
+C: check; winsMaterial 6 @ Ke8 Bxd8; opensLine g5 d8 @ Ke8; pins g5 f6 e7 @ Nf6; attacks e5 f6 @ Nf6 e5; attacks g5 f6 @ Nf6 e5; threatens exf6+ @ Nf6 e5; attacks d5 c5
+X Qxc5+: Eine Figur hast du zurück, aber Schwarz greift mit d6 deine Dame an, und der König zieht sich in Ruhe nach e8 zurück. Du stehst besser, doch hier konntest du viel mehr gewinnen.
+XP Qxc5+: d7d6 d6c5 e7e8
+XC Qxc5+: attacks d6 c5 @ d6
+X Qg5+: Der König geht nach e8 zurück und deckt dort seine Dame. Den Läufer auf c5 kannst du dir zwar noch holen, aber mehr auch nicht. Du stehst nur besser, statt klar auf Gewinn zu stehen.
+XP Qg5+: e7e8 e8d8
+XC Qg5+: check; defends e8 d8 @ Ke8; attacks g5 c5 @ Ke8
+X Qh5: Deine Dame droht von dort aus zu wenig, und Schwarz deckt mit d6 den Läufer auf c5. Dir fehlt eine ganze Figur, und du hast nichts dafür. Schwarz steht klar auf Gewinn.
+XP Qh5: d7d6 d6c5
+XC Qh5: defends d6 c5 @ d6
+Z: Auf Nf6 folgt e5. Danach schlägt dein e-Bauer zuerst den Springer, denn das ist Schach und lässt Schwarz keine Zeit. Dann holst du dir den Läufer auf c5 oder bringst mit Re1 den Turm auf die offene e-Linie.
+ZP: e4e5 e5f6 f1e1
+
+## Bc5 b4 Bxb4 c3 Bc5 d4 exd4 O-O dxc3 Bxf7+ Kf8 | Bxg8
+S: Dein angegriffener Läufer zieht von f7 weg und nimmt dabei gleich den Springer auf g8 mit.
+M: Schwarz hat dein Opfer abgelehnt, verliert dafür aber den Springer, der den König schützen sollte. Schlägt der Turm mit Rxg8 zurück, greifst du mit Ng5 an. Schlägt der König mit Kxg8 zurück, kommt wieder Qd5+ mit Schach und Angriff auf den Läufer auf c5. In beiden Fällen sind Läufer gegen Springer getauscht. Schwarz hat zwei Bauern mehr, aber du stehst auf Gewinn, weil der König offen steht.
+P: f7g8 f3g5 d1d5
+C: attacks f8 f7 @vor; attacks f7 g8 @vor; attacks h8 g8; attacks f8 g8; attacks g5 h7 @ Rxg8 Ng5; forks d5 g8 c5 @ Kxg8 Qd5+; check @ Kxg8 Qd5+
+X Qd5: Schwarz deckt mit d6 den Läufer auf c5 und bringt danach die Dame nach e8, wo sie f7 bewacht. Du stehst nur noch etwas besser, hier war viel mehr drin.
+XP Qd5: d7d6 d6c5 d8e8
+XC Qd5: attacks d5 c5; defends d6 c5 @ d6; defends e8 f7 @ d6 Bxg8 Rxg8 Ng5 Qe8
+X Nxc3: Schwarz spielt d6, und schon ist der Läufer auf c5 gedeckt. Danach hilft die Dame von f6 aus dem König. Du stehst noch auf Gewinn, hast aber viel Vorteil verschenkt.
+XP Nxc3: d7d6 d6c5 d8f6
+XC Nxc3: defends d6 c5 @ d6
+X Bb3: Dein Läufer ist in Sicherheit, aber Schwarz bekommt Zeit für d6. Danach fesselt Bg4 deinen Springer: Zieht er weg, verlierst du die Dame. Du stehst noch klar besser, hast aber viel Vorteil verschenkt.
+XP Bb3: d7d6 c8g4 g4f3
+XC Bb3: opensLine c8 g4 @ d6; pins g4 f3 d1 @ d6 Nxc3 Bg4
+
+## Bc5 b4 Bxb4 c3 Bc5 d4 exd4 O-O dxc3 Bxf7+ Kf8 Bxg8 Rxg8 | Ng5
+S: Dein Springer greift h7 an und macht das Feld f3 für deine Dame frei. Es droht Qf3+ mit starkem Angriff.
+M: Geht der König nach Qf3+ auf e8, setzt Qf7 matt, denn dort deckt der Springer deine Dame. Stellt sich die schwarze Dame mit Qf6 dazwischen, kommt Nxh7+: Der Springer gibt Schach und greift auch die Dame an. Am besten geht Schwarz mit Rh8 zurück und deckt h7. Die schwarze Dame greift deinen Springer zwar an, aber dein Läufer auf c1 deckt ihn. Schwarz hat zwei Bauern mehr, du stehst trotzdem auf Gewinn.
+P: f3g5 d1f3 f3f7 g5h7
+F: f7
+C: attacks g5 h7; threatens Qf3+; mate @ -- Qf3+ Ke8 Qf7#; defends g5 f7 @ -- Qf3+ Ke8 Qf7#; forks h7 f8 f6 @ -- Qf3+ Qf6 Nxh7+; defends h8 h7 @ Rh8; attacks d8 g5; defends c1 g5
+X Qd5: Deine Dame greift den Läufer auf c5 an, aber Schwarz deckt ihn mit d6. Wenig später geht die schwarze Dame nach e8 und bewacht f7. Du stehst noch besser, hast aber viel Vorteil verschenkt.
+XP Qd5: d7d6 d6c5 d8e8
+XC Qd5: attacks d5 c5; defends d6 c5 @ d6; defends e8 f7 @ d6 Ng5 Qe8
+X Bg5: Die schwarze Dame weicht nach e8 aus und bewacht dort f7. Danach öffnet Schwarz mit d6 dem Läufer auf c8 den Weg. Du stehst noch besser, hast aber viel Vorteil verschenkt.
+XP Bg5: d8e8 d7d6 c8g4
+XC Bg5: attacks g5 d8; defends e8 f7 @ Qe8; opensLine c8 g4 @ Qe8 Nxc3 d6
+Z: Nach Rh8 spielst du e5. Dieser Bauer bewacht f6, darum kann sich die schwarze Dame nach Qf3+ dort nicht mehr dazwischenstellen. Danach nimmst du mit Nxc3 den Bauern und bringst auch den zweiten Springer in den Angriff.
+ZP: e4e5 d1f3 b1c3
+
+## Bc5 b4 Bxb4 c3 Bc5 d4 exd4 O-O dxc3 Bxf7+ Kf8 Bxg8 Kxg8 | Qd5+
+S: Die Dame gibt Schach und greift gleichzeitig den ungedeckten Läufer auf c5 an. Schwarz kann nicht beide retten.
+M: Dieselbe Gabel kommt auch, wenn der König schon auf f7 zurückschlägt, nur hast du deinen Läufer hier bereits gegen einen Springer getauscht. Schwarz hat nur den Zug Kf8, und dann nimmst du mit Qxc5+ den Läufer wieder mit Schach. Danach hast du eine ganze Figur mehr. Schwarz hat dafür zwei Bauern mehr, aber den auf c3 greifst du auch schon an. Du stehst klar auf Gewinn.
+P: d1d5 d5g8 d5c5
+F: c5
+C: check; forks d5 g8 c5; winsMaterial 3; check @ Kf8 Qxc5+; attacks c5 c3 @ Kf8 Qxc5+
+X Nxc3: Schwarz spielt d6, und der Läufer auf c5 ist gedeckt. Du hast dann gleich viele Figuren wie Schwarz und einen Bauern weniger. Du stehst noch auf Gewinn, aber hier gab es eine ganze Figur zu holen.
+XP Nxc3: d7d6 d6c5
+XC Nxc3: defends d6 c5 @ d6
+X Qb3+: Der König geht nach f8, und dein Schach hat nichts gewonnen. Danach deckt Schwarz mit d6 den eigenen Läufer. Du stehst noch auf Gewinn, aber hier gab es eine ganze Figur zu holen.
+XP Qb3+: g8f8 d7d6 d6c5
+XC Qb3+: check; defends d6 c5 @ Kf8 Nxc3 d6
+X Qd4: Auf d4 greifen der Springer und der Läufer deine Dame an. Schwarz nimmt sie mit Nxd4. Schlägst du den Springer, nimmt auch noch der Läufer auf d4. Schwarz steht klar auf Gewinn.
+XP Qd4: c6d4 c5d4
+XC Qd4: attacks c6 d4; attacks c5 d4; winsMaterial 6 @ Nxd4
+Z: Nach Kf8 nimmst du mit Qxc5+ den Läufer und nach d6 mit der Dame auch den Bauern auf c3. Stell dann den Läufer nach b2 und den Springer nach d2. Hier darfst du ruhig abtauschen, auch die Damen, denn du hast eine Figur mehr.
+ZP: d5c5 c5c3 c1b2
+
+## Bc5 b4 Bxb4 c3 Bc5 d4 exd4 O-O Nf6 | cxd4
+S: Dein Bauer schlägt auf d4 zurück und greift den Läufer auf c5 an. Der muss weg, und danach jagst du mit e5 den Springer.
+M: Die Reihenfolge ist wichtig: erst nehmen, dann e5. So verliert Schwarz zuerst Zeit mit dem Läufer und gleich danach mit dem Springer auf f6. Nimmt Schwarz mit Nxe4 deinen Bauern, holst du dir mit dxc5 den Läufer. Schwarz hat noch einen Bauern mehr, aber deine Bauern auf d4 und e4 beherrschen die Mitte. Du stehst auf Gewinn.
+P: c3d4 d4c5 e4e5
+C: attacks d4 c5; threatens dxc5; attacks f6 e4; attacks d4 c5 @ Nxe4; attacks e5 f6 @ Bb6 e5
+X e5: Schwarz zieht den Springer nicht weg, sondern greift mit d5 deinen Läufer an. Schlägst du auf f6, schlägt Schwarz mit dxc4 zurück. Dein großer Vorteil ist weg, und es steht nur noch ausgeglichen.
+XP e5: d7d5 d5c4
+XC e5: attacks e5 f6; attacks d5 c4 @ d5
+X Qb3: Schwarz rochiert, und der Turm hilft, f7 zu decken. Danach greift Na5 deine Dame und deinen Läufer gleichzeitig an. Dir fehlen zwei Bauern, und Schwarz steht auf Gewinn.
+XP Qb3: e8g8 f8f7 c6a5
+XC Qb3: castles @ O-O; defends f8 f7 @ O-O; forks a5 b3 c4 @ O-O Rd1 Na5
+X Re1: Du deckst e4, aber Schwarz rochiert und bringt den König in Sicherheit. Später greift Bb4 deinen Turm auf e1 an, und d5 sprengt deine Mitte. Dein großer Vorteil ist weg, es steht ungefähr ausgeglichen.
+XP Re1: e8g8 c5b4 b4e1
+XC Re1: defends e1 e4; castles @ O-O; attacks b4 e1 @ O-O cxd4 Bb4; attacks d5 e4 @ O-O cxd4 Bb4 Bd2 d5
+Z: Spiel nach Bb6 sofort e5. Geht der Springer nach g4, entwickelst du dich mit Nc3 und vertreibst ihn bald mit h3. Antwortet Schwarz mit d5, nimm mit dem e-Bauern den Springer, auch wenn dein Läufer auf c4 fällt, denn danach kommt Re1+ mit Schach.
+ZP: e4e5 b1c3 h2h3
+
+## Bc5 b4 Bxb4 c3 Bc5 d4 exd4 O-O d6 | cxd4
+S: Du schlägst auf d4 zurück und greifst dabei den Läufer auf c5 an. Einen deiner zwei Bauern hast du damit wieder.
+M: Der Läufer ist zwar vom Bauern auf d6 gedeckt, aber dxc5 würde trotzdem eine Figur für einen Bauern gewinnen. Darum geht er meistens nach b6. Anders als in der Variante mit Nf6 kannst du danach nicht einfach e5 spielen: Auf f6 steht kein Springer, den du jagen könntest, und d6 bewacht das Feld. Schwarz hat noch einen Bauern mehr, du hast die Mitte und einen sicheren König. Das ist ehrlich gesagt nur ausgeglichen.
+P: c3d4 d4c5 c5b6
+C: attacks d4 c5; threatens dxc5; defends d6 c5; defends d6 e5
+X Qb3: Schwarz deckt f7 mit Qe7, und dein Angriff kommt zu früh. Dir fehlen zwei Bauern, und Springer und Läufer bewachen weiter die Mitte. Schwarz steht besser.
+XP Qb3: d8e7 e7f7
+XC Qb3: defends e7 f7 @ Qe7; defends c6 d4; defends c5 d4
+X Ng5: Springer und Läufer zielen auf f7, aber Schwarz deckt den Bauern einfach mit Nh6. Danach rückt der Bauer nach d3 vor, und Schwarz rochiert. Dir fehlen zwei Bauern, und Schwarz steht klar besser.
+XP Ng5: g8h6 h6f7 d4d3
+XC Ng5: attacks g5 f7; attacks c4 f7; defends h6 f7 @ Nh6; castles @ Nh6 Bd5 d3 h3 O-O
+X Re1: Schwarz fesselt mit Bg4 deinen Springer: Zieht er weg, verlierst du die Dame. Dir fehlen zwei Bauern, und dein Turm greift auf e1 noch nichts an. Schwarz steht klar besser.
+XP Re1: c8g4 g4f3 f3d1
+XC Re1: pins g4 f3 d1 @ Bg4
+
+## Bc5 b4 Bxb4 c3 Bc5 d4 exd4 O-O d6 cxd4 Bb6 | Nc3
+S: Du entwickelst den Springer nach c3. Dort deckt er den Bauern auf e4 und kann später nach d5 springen.
+M: Deine Bauern auf d4 und e4 nehmen den schwarzen Figuren die Felder c5, d5, e5 und f5 weg. Das ist dein Lohn dafür, dass Schwarz einen Bauern mehr hat, und es steht ausgeglichen. Achte auf Bg4: Dann ist dein Springer auf f3 an die Dame gefesselt, und gerade er hilft, d4 zu decken. Springt Schwarz mit Na5 deinen Läufer auf c4 an, ziehst du ihn mit Bd3 zurück.
+P: b1c3 c3e4 c3d5
+F: c5 d5 e5 f5
+C: develops c3; defends c3 e4; defends c3 d5; defends d4 c5; defends d4 e5; defends e4 d5; defends e4 f5; pins g4 f3 d1 @ Bg4; defends f3 d4; attacks a5 c4 @ Na5
+X Qb3: Schwarz antwortet Na5 und greift deine Dame und deinen Läufer gleichzeitig an. Gehst du mit Qa4+ weg, stellt sich Bd7 dazwischen. Dir fehlt ein Bauer, und Schwarz steht etwas besser.
+XP Qb3: c6a5 a5b3 c8d7
+XC Qb3: forks a5 b3 c4 @ Na5; attacks d7 a4 @ Na5 Qa4+ Bd7
+X Ng5: Springer und Läufer zielen auf f7, aber Nh6 deckt den Bauern. Danach rochiert Schwarz, und auch der Turm hilft mit. Dein Angriff ist vorbei, dir fehlt ein Bauer, und Schwarz steht besser.
+XP Ng5: g8h6 h6f7 e8g8
+XC Ng5: attacks g5 f7; attacks c4 f7; defends h6 f7 @ Nh6; defends f8 f7 @ Nh6 Be3 O-O
+Z: Spiel h3, damit der Läufer nicht nach g4 kommt, und danach Re1. Greift Na5 deinen Läufer an, geht er nach d3. Zieht Schwarz aber Nge7, solange dein Läufer noch auf c4 steht, greif sofort mit Ng5 den Bauern auf f7 an, und nach der schwarzen Rochade folgt Qh5.
+ZP: h2h3 c4d3 f3g5
+
+## Bc5 b4 Bxb4 c3 Bc5 d4 exd4 O-O h6 | cxd4
+S: Du nimmst den Bauern auf d4 zurück und greifst sofort den Läufer auf c5 an. Schwarz hat mit h6 einen Zug vertan.
+M: Der Bauer auf h6 verhindert zwar, dass eine deiner Figuren nach g5 kommt, aber entwickelt ist damit nichts. Geht der Läufer nach b6, spielst du Qb3 und stellst die Dame hinter deinen Läufer auf die Diagonale nach f7. Gegen Na5 hast du dann Bxf7+: Deine Dame deckt den Läufer, der König darf ihn also nicht nehmen. Schwarz hat noch einen Bauern mehr, du stehst aber besser.
+P: c3d4 d4c5 d1b3 c4f7
+C: attacks d4 c5; threatens dxc5; defends h6 g5; attacks c4 f7; defends e8 f7; check @ Bb6 Qb3 Na5 Bxf7+; defends b3 f7 @ Bb6 Qb3 Na5 Bxf7+
+X Qb3: Die Idee ist gut, kommt aber einen Zug zu früh. Schwarz deckt f7 mit Qe7 und hat weiter zwei Bauern mehr. Dein Vorteil ist weg, und es steht nur noch ausgeglichen.
+XP Qb3: d8e7 e7f7
+XC Qb3: defends e7 f7 @ Qe7
+X Re1: Schwarz rückt mit d3 vor. Plötzlich zielt der Läufer von c5 auf f2, und genau diesen Bauern deckt dein Turm nicht mehr. Dein Vorteil ist weg, es steht ungefähr ausgeglichen.
+XP Re1: d4d3 c5f2
+XC Re1: opensLine c5 f2 @ d3; defends f1 f2 @vor
+X Nxd4: Schwarz öffnet mit d6 dem Läufer auf c8 den Weg. Dein Springer wird abgetauscht, und dir fehlt noch ein Bauer. Dein Vorteil ist weg, es steht ungefähr ausgeglichen.
+XP Nxd4: d7d6 c6d4
+XC Nxd4: attacks c6 d4; opensLine c8 g4 @ d6
+Z: Spiel nach Bb6 zuerst Qb3 mit Angriff auf f7. Deckt Schwarz mit Qe7, stellst du den Läufer nach a3, wo er die Dame angreift. Schiebt Schwarz d6 dazwischen, fesselst du mit Bb5 den Springer auf c6 an den König.
+ZP: d1b3 c1a3 c4b5
+
+## Bc5 b4 Bxb4 c3 Bc5 d4 Bb6 | Nxe5
+S: Dein Springer nimmt den Bauern auf e5 und greift auch noch f7 an. Damit hast du deinen geopferten Bauern zurück.
+M: Schwarz hat den Läufer gerettet, aber e5 im Stich gelassen: Bauer und Springer griffen dort an, nur der Springer auf c6 deckte. Jetzt droht Nxf7 mit einer Gabel, also einem Angriff auf Dame und Turm gleichzeitig. Der König kann dort nicht zurückschlagen, weil dein Läufer von c4 aus deckt. Meistens tauscht Schwarz mit Nxe5, und du nimmst mit dem d-Bauern zurück. Die Bauern sind wieder gleich, und du stehst etwas besser.
+P: f3e5 e5f7 c4f7 d4e5
+F: f7
+C: attacks d4 e5 @vor; attacks f3 e5 @vor; defends c6 e5 @vor; attacks e5 f7; threatens Nxf7; forks f7 d8 h8 @ -- Nxf7; defends c4 f7 @ -- Nxf7; attacks d4 e5 @ Nxe5
+X d5: Der Springer geht nach a5 und greift deinen Läufer an. Weicht der aus, deckt Schwarz mit d6 den Bauern auf e5. Dir fehlt weiter ein Bauer, und Schwarz steht etwas besser.
+XP d5: c6a5 a5c4 d7d6
+XC d5: attacks d5 c6; attacks a5 c4 @ Na5; defends d6 e5 @ Na5 Bd3 d6
+
+## Bc5 b4 Bxb4 c3 Bc5 d4 Bb6 Nxe5 Nxe5 | dxe5
+S: Dein d-Bauer nimmt den Springer auf e5. Der hatte dort gerade deinen Läufer auf c4 angegriffen.
+M: Das Material ist gleich, und dein Bauer auf e5 nimmt dem Springer auf g8 das Feld f6 weg. Deine Dame hat auf der d-Linie freie Bahn und kann nach d5, um mit dem Läufer f7 anzugreifen. Pass aber auf Qh4 auf: Dann droht Qxf2 matt, weil der Läufer von b6 aus die Dame auf f2 deckt. Mit O-O wehrst du das ab, denn dann hilft der Turm mit.
+P: d4e5 e5f6 d1d5 b6f2
+F: f2
+C: attacks e5 c4 @vor; defends e5 f6; defends d1 d5; mate @ Qh4 -- Qxf2#; defends b6 f2 @ Qh4 -- Qxf2#; castles @ Qh4 O-O; defends f1 f2 @ Qh4 O-O
+X Qh5: Dame und Läufer zielen auf f7, aber Schwarz nimmt mit Nxc4 einfach deinen Läufer. Damit fehlen dir zwei Figuren, und dein Angriff ist auch vorbei. Schwarz steht klar auf Gewinn.
+XP Qh5: e5c4
+XC Qh5: attacks h5 f7; attacks c4 f7; attacks e5 c4; winsMaterial 3 @ Nxc4
+X d5: Schwarz schlägt mit Nxc4 deinen Läufer. Damit hast du erst den Springer und jetzt auch noch den Läufer verloren. Mit zwei Figuren mehr steht Schwarz klar auf Gewinn.
+XP d5: e5c4
+XC d5: attacks e5 c4; winsMaterial 3 @ Nxc4
+X Bxf7+: Der Springer auf e5 deckt f7 und nimmt dort mit Nxf7 deinen Läufer. Jetzt fehlen dir zwei Figuren, und du hast nur einen Bauern mehr als Schwarz. Schwarz steht klar auf Gewinn.
+XP Bxf7+: e5f7
+XC Bxf7+: check; attacks e5 f7; winsMaterial 3 @ Nxf7
+Z: Nach Ne7 geht der Läufer nach a3 und drückt auf e7 und f8. Rochiert Schwarz dann, rochierst du auch, und nach Ng6 greifst du mit Qd5 sofort f7 an. Kommt schon vorher Qh4, rochierst du gleich.
+ZP: c1a3 e1g1 d1d5
+
+## Bc5 b4 Bxb4 c3 Bc5 d4 Bd6 | O-O
+S: Du bringst deinen König in Sicherheit. Die Zeit hast du, denn der Läufer auf d6 steht seinem eigenen Bauern auf d7 im Weg.
+M: Solange dieser Bauer feststeckt, kommt auch der Läufer auf c8 nicht heraus. Auf e5 zu nehmen eilt nicht, denn Springer und Läufer decken den Bauern. Nimmt Schwarz mit exd4, schlägst du mit cxd4 zurück und hast zwei Bauern nebeneinander in der Mitte. Dann droht gleich e5 mit Angriff auf den Läufer. Schwarz hat noch einen Bauern mehr, du stehst aber besser.
+P: e1g1 d4e5 e4e5
+C: castles; defends c6 e5; defends d6 e5; attacks d4 e5; attacks f3 e5; attacks c3 d4 @ exd4; attacks e5 d6 @ exd4 cxd4 -- e5
+X d5: Der Springer geht nach a5 und greift deinen Läufer an. Dein Bauer drückt nicht mehr auf e5, und Schwarz kann in Ruhe rochieren. Dir fehlt ein Bauer, und Schwarz steht etwas besser.
+XP d5: c6a5 a5c4 e8g8
+XC d5: attacks d5 c6; attacks d4 e5 @vor; attacks a5 c4 @ Na5; castles @ Na5 Bd3 Nf6 Nbd2 O-O
+Z: Spielt Schwarz Nf6, stellst du den Turm nach e1 und den Springer nach d2, dann ist e4 gut gedeckt. Spielt Schwarz Nge7, greifst du sofort mit Ng5 den Bauern auf f7 an. Rochiert Schwarz dann, kommt Qh5 mit Angriff auf h7 und f7.
+ZP: f1e1 b1d2 f3g5
