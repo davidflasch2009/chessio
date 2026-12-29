@@ -1,0 +1,1054 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: var(--text-m) / 1.42 var(--font);
+  letter-spacing: var(--tracking);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+/* Die Statusleiste am iPhone hat immer weiße Schrift. Im hellen Aussehen bekommt sie darum einen dunklen Streifen. */
+:root[data-theme='light'] body::before {
+  content: '';
+  position: fixed;
+  z-index: 60;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top);
+  background: var(--accent);
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--text-l);
+}
+
+h2 {
+  margin-top: var(--space-4);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-title);
+}
+
+ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-left: var(--space-4);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--text-soft);
+  text-underline-offset: 3px;
+}
+
+.soft {
+  color: var(--text-soft);
+}
+
+.small {
+  font-size: var(--text-s);
+}
+
+.pre {
+  white-space: pre-line;
+}
+
+.icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Bildschirme */
+.screen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--page-width);
+  height: 100dvh;
+  margin: 0 auto;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overflow: hidden;
+  animation: fade-in var(--motion) var(--motion-ease);
+}
+
+/* Nur die Deckkraft ändert sich. So verrutscht beim Einblenden nichts. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-3);
+  }
+}
+
+.header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--header);
+  padding: 0 var(--space-2);
+}
+
+.header h1 {
+  flex: 1;
+  text-align: center;
+  font-size: var(--text-m);
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.home-header {
+  height: auto;
+  padding: var(--space-3) var(--space-2) var(--space-1) var(--space-4);
+}
+
+.home-header h1 {
+  text-align: left;
+  font-size: var(--text-xxl);
+  font-weight: 700;
+  letter-spacing: var(--tracking-title);
+}
+
+.icon-button,
+.header-space {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-5);
+}
+
+.content > * {
+  flex: none;
+}
+
+/* Startseite */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 44%);
+  align-items: stretch;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  text-align: left;
+  overflow: hidden;
+}
+
+.hero-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+}
+
+.hero-kind,
+.hero-detail {
+  font-size: var(--text-s);
+  color: var(--text-soft);
+}
+
+.hero-title {
+  font-size: var(--text-l);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: var(--tracking-title);
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.tiles,
+.chapters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.tile {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: var(--space-3);
+  min-height: 60px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  text-align: left;
+}
+
+.tile .icon {
+  grid-row: span 2;
+}
+
+.tile-title {
+  align-self: end;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.tile-detail {
+  align-self: start;
+  font-size: var(--text-s);
+  line-height: 1.3;
+  color: var(--text-soft);
+}
+
+.tile:disabled {
+  color: var(--text-soft);
+}
+
+.chapter-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.chapter-card .mini-board {
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius-m);
+}
+
+.chapter-title {
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.chapter-info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-s);
+  color: var(--text-soft);
+}
+
+.chapter-info .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.chapter-card .bar {
+  margin-top: auto;
+}
+
+.locked :is(.mini-board, .chapter-title) {
+  opacity: 0.5;
+}
+
+.bar {
+  display: block;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width var(--motion-slow) var(--motion-ease);
+}
+
+/* Kleines Standbild einer Stellung */
+.mini-board {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+
+.mini-board piece {
+  position: absolute;
+  width: 12.5%;
+  height: 12.5%;
+  background-size: cover;
+}
+
+/* Brett: feste Größe und Lage, damit Texte es nie verschieben. */
+.board-screen {
+  --board-size: min(
+    100vw - 2 * var(--board-inset),
+    var(--page-width),
+    100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 292px
+  );
+}
+
+.progress {
+  flex: none;
+  height: 4px;
+  width: var(--board-size);
+  margin: 0 auto var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.progress.empty {
+  background: none;
+}
+
+.progress-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width var(--motion) var(--motion-ease);
+}
+
+.board {
+  flex: none;
+  width: var(--board-size);
+  height: var(--board-size);
+  margin: 0 auto var(--board-inset);
+  touch-action: none;
+}
+
+.board .cg-wrap {
+  width: 100%;
+  height: 100%;
+}
+
+.board cg-board,
+.mini-board {
+  background-color: var(--board-light);
+  /* a8 ist hell, b8 dunkel. Eine Kachel ist 2×2 Felder groß. */
+  background-image: conic-gradient(
+    var(--board-dark) 25%,
+    transparent 0 50%,
+    var(--board-dark) 0 75%,
+    transparent 0
+  );
+  background-size: 25% 25%;
+}
+
+/* Runde Ecken als Maske über den Feldern. Abschneiden ginge nicht, sonst verschwände eine gezogene Figur am Rand. */
+.board cg-container::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radius-board);
+  box-shadow: 0 0 0 var(--radius-board) var(--bg);
+  clip-path: inset(0);
+  pointer-events: none;
+}
+
+cg-board square.last-move {
+  background: var(--board-last);
+}
+
+cg-board square.selected {
+  background: var(--board-select);
+}
+
+/* Mögliche Züge: Punkt auf freiem Feld, Ring um eine Figur, die man schlagen kann. */
+cg-board square.move-dest {
+  background: radial-gradient(closest-side, var(--board-dest) 32%, transparent 34%);
+}
+
+cg-board square.oc.move-dest {
+  background: radial-gradient(closest-side, transparent 80%, var(--board-dest) 82% 98%, transparent);
+}
+
+cg-board square.move-dest.hover {
+  background: var(--board-select);
+}
+
+/* Am Handy liegt der Finger auf der Figur. Darum ist sie beim Ziehen größer und etwas höher. */
+@media (pointer: coarse) {
+  .board cg-board piece.dragging {
+    width: 21%;
+    height: 21%;
+    margin: -10% 0 0 -4.25%;
+  }
+}
+
+cg-board square.check {
+  background: var(--board-check);
+}
+
+cg-board :is(square.mark-green, square.mark-blue, square.mark-red, square.mark-gray, square.mark-hint) {
+  animation: fade-in var(--motion) var(--motion-ease);
+}
+
+cg-board square.mark-green {
+  background: var(--mark-green-soft);
+}
+
+cg-board square.mark-blue {
+  background: var(--mark-blue-soft);
+}
+
+cg-board square.mark-red {
+  background: var(--mark-red-soft);
+}
+
+cg-board square.mark-gray {
+  background: var(--mark-gray-soft);
+}
+
+cg-board square.mark-hint {
+  background: var(--board-hint);
+}
+
+cg-board square.mark-focus {
+  box-shadow: inset 0 0 0 3px var(--arrow);
+}
+
+/* Buchstaben und Zahlen stehen neben dem Brett, damit keine Figur sie verdeckt. */
+.board coords {
+  font: 500 11px / 1 var(--font);
+  letter-spacing: 0;
+  color: var(--text-soft);
+  opacity: 1;
+}
+
+.board coords.ranks.left {
+  top: 0;
+  left: calc(-1 * var(--board-inset));
+  width: var(--board-inset);
+  align-items: stretch;
+}
+
+.board coords.ranks coord {
+  flex: 1 1 0;
+  display: grid;
+  place-items: center;
+  transform: none;
+}
+
+.board coords.files {
+  bottom: calc(-1 * var(--board-inset));
+  left: 0;
+  height: var(--board-inset);
+  text-transform: none;
+}
+
+.board coords.files coord {
+  flex: 1 1 0;
+  display: grid;
+  place-items: center;
+}
+
+.promotion {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  border-radius: var(--radius-board);
+  background: var(--scrim);
+}
+
+.promotion-column {
+  position: absolute;
+  top: 0;
+  width: 12.5%;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-s);
+  background: var(--board-light);
+  overflow: hidden;
+}
+
+.promotion-column button {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.cg-wrap .promotion-column piece {
+  width: 100%;
+  height: 100%;
+}
+
+/* Textbereich unter dem Brett */
+.panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-4) 0;
+}
+
+.panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Platz für den Tipprand der Textknöpfe, die links und rechts bündig stehen. */
+  margin: 0 calc(-1 * var(--space-2));
+  padding: 0 var(--space-2);
+}
+
+.status {
+  flex: none;
+  font-size: var(--text-l);
+  font-weight: 700;
+  line-height: 1.25;
+  min-height: 1.25em;
+  letter-spacing: var(--tracking-title);
+}
+
+.panel-body .status {
+  font-size: var(--text-m);
+}
+
+.status-symbol {
+  display: inline-block;
+  margin-right: var(--space-2);
+  animation: pop-in var(--motion) var(--motion-ease);
+}
+
+.panel-body > * {
+  animation: fade-in var(--motion) var(--motion-ease);
+}
+
+.chapter-progress {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  font-size: var(--text-s);
+  color: var(--text-soft);
+}
+
+.chapter-progress .bar {
+  grid-column: 1 / -1;
+}
+
+.status-green {
+  color: var(--green);
+}
+
+.status-blue {
+  color: var(--blue);
+}
+
+.status-red {
+  color: var(--red);
+}
+
+.status-gray {
+  color: var(--gray);
+}
+
+.explanation-label {
+  font-size: var(--text-s);
+  color: var(--text-soft);
+}
+
+.explanation-more {
+  margin-top: var(--space-2);
+}
+
+.explanation-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0 calc(-1 * var(--space-2));
+}
+
+.review-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.review-body > * {
+  flex: none;
+}
+
+.review-result {
+  font-size: var(--text-l);
+  font-weight: 700;
+}
+
+.move-list {
+  line-height: 1.75;
+  font-variant-numeric: tabular-nums;
+}
+
+.current-move {
+  padding: 2px 0 2px 5px;
+  margin-left: -5px;
+  border-radius: var(--radius-s);
+  background: var(--surface-3);
+  font-weight: 600;
+}
+
+/* Knöpfe */
+.actions {
+  flex: none;
+  display: flex;
+  gap: var(--space-2);
+  min-height: calc(var(--tap) + 2 * var(--space-3));
+  padding: var(--space-3) var(--space-4);
+  align-items: stretch;
+}
+
+.actions > .button {
+  flex: 1 1 auto;
+}
+
+.actions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.actions-grid > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.action-note {
+  flex: 1;
+  align-self: center;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--text-soft);
+  font-size: var(--text-s);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-4);
+  border-radius: calc(var(--tap) / 2);
+  background: var(--surface-2);
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+}
+
+/* Alles Antippbare gibt beim Drücken leicht nach. */
+:is(button, .toggle) {
+  transition:
+    scale var(--motion-fast) var(--motion-ease),
+    opacity var(--motion-fast),
+    background-color var(--motion-fast);
+}
+
+:is(.button, .hero, .tile, .chapter-card, .icon-button, .text-button, button.notice, .list-item):active:not(:disabled) {
+  scale: var(--press-scale);
+  opacity: 0.8;
+}
+
+.button.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.button:disabled {
+  opacity: 0.4;
+}
+
+.button.wide {
+  width: 100%;
+}
+
+.text-button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--space-2);
+  font-weight: 600;
+}
+
+.text-button.quiet {
+  color: var(--text-soft);
+  font-weight: 400;
+  font-size: var(--text-s);
+}
+
+.buttons {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.buttons > .button {
+  flex: 1;
+}
+
+.segmented {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: calc(var(--tap) / 2);
+  background: var(--surface);
+}
+
+.segmented button {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border-radius: calc(var(--tap) / 2 - 3px);
+  font-size: 0.9375rem;
+  color: var(--text-soft);
+}
+
+.segmented :is([aria-checked='true'], [aria-pressed='true']) {
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* Listen: eine Fläche, dünne Linien zwischen den Zeilen */
+.group {
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+  line-height: 1.25;
+  text-align: left;
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.row > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+button.row:active:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.row > .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--text-soft);
+}
+
+.row:disabled {
+  color: var(--text-soft);
+}
+
+.unit-group h3 {
+  margin: var(--space-3) var(--space-4) var(--space-2);
+  font-size: var(--text-s);
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.unit-status {
+  flex: none;
+  display: flex;
+  font-size: var(--text-s);
+  color: var(--text-soft);
+}
+
+.unit-geschafft,
+.mark-text-green {
+  color: var(--green);
+}
+
+.unit-angefangen,
+.mark-text-blue {
+  color: var(--blue);
+}
+
+.mark-text-red {
+  color: var(--red);
+}
+
+.mark-text-gray {
+  color: var(--gray);
+}
+
+.list-item,
+.notice,
+.report {
+  width: 100%;
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  text-align: left;
+}
+
+.list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--tap);
+  padding: var(--space-3) var(--space-4);
+  line-height: 1.3;
+}
+
+.game-item {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.notice {
+  padding: var(--space-3) var(--space-4);
+}
+
+.notice > * + * {
+  margin-top: var(--space-2);
+}
+
+.notice .button {
+  display: flex;
+  margin-top: var(--space-3);
+}
+
+.report {
+  padding: var(--space-3) var(--space-4) var(--space-1);
+  margin-bottom: var(--space-2);
+}
+
+.report .text-button {
+  margin-left: calc(-1 * var(--space-2));
+}
+
+/* Eingaben */
+input[type='text'],
+textarea {
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  /* Unter 16 px zoomt Safari beim Tippen hinein. */
+  font-size: 1.0625rem;
+}
+
+.dialog textarea {
+  background: var(--surface-2);
+}
+
+.dialog-error {
+  color: var(--red);
+}
+
+.dialog-error:empty {
+  display: none;
+}
+
+textarea {
+  resize: vertical;
+}
+
+::placeholder {
+  color: var(--text-soft);
+}
+
+.toggle {
+  min-height: 60px;
+  cursor: pointer;
+}
+
+.toggle .small {
+  display: block;
+  margin-top: 2px;
+}
+
+.toggle input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 51px;
+  height: 31px;
+  margin: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+  cursor: pointer;
+  transition: background-color var(--motion) var(--motion-ease);
+}
+
+.toggle input::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: var(--switch-knob);
+  transition: translate var(--motion) var(--motion-ease);
+}
+
+.toggle input:checked {
+  background: var(--switch-on);
+}
+
+.toggle input:checked::before {
+  translate: 20px 0;
+}
+
+/* Fenster und Hinweise */
+.dialog {
+  width: min(92vw, 420px);
+  max-height: 80dvh;
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  color: var(--text);
+  overflow-y: auto;
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.dialog[open],
+.toast,
+.update-note {
+  animation: slide-in var(--motion) var(--motion-ease);
+}
+
+.dialog h2 {
+  margin: 0;
+  font-size: var(--text-l);
+}
+
+.dialog .buttons {
+  margin-top: var(--space-2);
+}
+
+.dialog::backdrop {
+  background: var(--scrim);
+  animation: fade-in var(--motion) var(--motion-ease);
+}
+
+.toast,
+.update-note {
+  position: fixed;
+  left: 50%;
+  z-index: 50;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(92vw, 480px);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-l);
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.toast {
+  top: calc(env(safe-area-inset-top) + var(--space-3));
+  text-align: center;
+}
+
+.update-note {
+  bottom: calc(env(safe-area-inset-bottom) + 92px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--surface-2);
+}
+
+.update-note .button:not(.primary) {
+  background: var(--surface-3);
+}

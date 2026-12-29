@@ -1,0 +1,117 @@
+/*
+ * Alle Farben, Abstände und Radien der App. Zum Umgestalten reicht diese Datei.
+ * Dunkel ist der Normalfall. Hell gilt, wenn data-theme="light" am <html> steht.
+ * Alles ist flach und matt: keine Verläufe, kein Glanz, keine Schatten.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Flächen und Text */
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --surface-2: #2c2c2e;
+  --surface-3: #48484a;
+  --line: #2f2f32;
+  --text: #f5f5f7;
+  --text-soft: #a1a1a6;
+
+  /* Hauptknopf */
+  --accent: #f5f5f7;
+  --accent-text: #000000;
+  --focus: #409cff;
+  --switch-on: #34a853;
+  --switch-knob: #ffffff;
+
+  /* Zugbewertung als Text */
+  --green: #4cc76b;
+  --blue: #5eabff;
+  --red: #ff6b60;
+  --gray: #a1a1a6;
+
+  /* Brett, in hell und dunkel gleich */
+  --board-light: #cfd2d7;
+  --board-dark: #7b8492;
+  --board-last: rgb(226 200 104 / 42%);
+  --board-select: rgb(45 125 85 / 50%);
+  --board-dest: rgb(20 24 30 / 34%);
+  --board-hint: rgb(45 125 85 / 60%);
+  --board-check: rgb(214 62 52 / 72%);
+  --mark-green: #2f9e54;
+  --mark-blue: #2f7be0;
+  --mark-red: #d8453a;
+  --mark-gray: #6d7480;
+  --mark-green-soft: rgb(47 158 84 / 52%);
+  --mark-blue-soft: rgb(47 123 224 / 50%);
+  --mark-red-soft: rgb(216 69 58 / 52%);
+  --mark-gray-soft: rgb(70 76 86 / 45%);
+  --arrow: #23804a;
+  --arrow-bad: #c93c32;
+  --arrow-opacity: 0.88;
+  --scrim: rgb(0 0 0 / 60%);
+
+  /* Abstände */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Radien */
+  --radius-s: 8px;
+  --radius-m: 14px;
+  --radius-l: 20px;
+  --radius-board: 10px;
+  --radius-pill: 999px;
+
+  /* Schrift */
+  --font: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', Inter, 'Segoe UI', Roboto, sans-serif;
+  --text-s: 0.8125rem;
+  --text-m: 1.0625rem;
+  --text-l: 1.25rem;
+  --text-xl: 1.375rem;
+  --text-xxl: 2.125rem;
+  --tracking: -0.012em;
+  --tracking-title: -0.022em;
+
+  /* Bewegung */
+  --motion-fast: 140ms;
+  --motion: 280ms;
+  --motion-slow: 700ms;
+  --motion-ease: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --press-scale: 0.97;
+
+  /* Maße */
+  --tap: 50px;
+  --header: 52px;
+  --board-inset: 16px;
+  --page-width: 560px;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f2f2f4;
+  --surface: #ffffff;
+  --surface-2: #e4e4e9;
+  --surface-3: #c7c7cc;
+  --line: #e4e4e9;
+  --text: #1d1d1f;
+  --text-soft: #66666b;
+  --accent: #1d1d1f;
+  --accent-text: #ffffff;
+  --focus: #0a66d6;
+  --green: #1f7a3d;
+  --blue: #1b62c0;
+  --red: #c2352b;
+  --gray: #66666b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 1ms;
+    --motion: 1ms;
+    --motion-slow: 1ms;
+    --press-scale: 1;
+  }
+}
