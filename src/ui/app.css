@@ -4,6 +4,15 @@
   box-sizing: border-box;
 }
 
+/* Scrollen geht überall wie gewohnt, nur ohne Balken, wie in einer App. */
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
 [hidden] {
   display: none !important;
 }
@@ -572,7 +581,10 @@ cg-board square.mark-focus {
   overscroll-behavior: contain;
   /* Platz für den Tipprand der Textknöpfe, die links und rechts bündig stehen. */
   margin: 0 calc(-1 * var(--space-2));
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-2) var(--space-5);
+  /* Längerer Text läuft unten weich aus. So sieht man auch ohne Balken, dass es weitergeht. */
+  -webkit-mask-image: linear-gradient(to top, transparent, #000 var(--space-5));
+  mask-image: linear-gradient(to top, transparent, #000 var(--space-5));
 }
 
 .status {

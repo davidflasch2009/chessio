@@ -107,6 +107,25 @@ test('Das Brett verrutscht nie, auch bei langen Texten', async ({ page }) => {
   }
 })
 
+test('Scrollen geht, aber ohne sichtbaren Balken', async ({ page }) => {
+  const scrolls = (selector: string) =>
+    page.locator(selector).evaluate((element) => {
+      element.scrollTop = 1e6
+      return {
+        moved: element.scrollTop > 0,
+        bar: getComputedStyle(element).scrollbarWidth,
+        space: (element as HTMLElement).offsetWidth - element.clientWidth,
+      }
+    })
+  const hidden = { moved: true, bar: 'none', space: 0 }
+  await open(page)
+  expect(await scrolls('.content')).toEqual(hidden)
+  await page.setViewportSize({ width: 375, height: 553 })
+  await open(page, unitUrl(firstUnit.unit.id))
+  await page.getByRole('button', { name: 'Mehr' }).click()
+  expect(await scrolls('.panel-body')).toEqual(hidden)
+})
+
 test('Passt auch auf kleine iPhones und an den Laptop', async ({ page }) => {
   for (const size of [
     { width: 375, height: 553 },
