@@ -4,13 +4,14 @@ import { hasOwnMove, MixedFlow, playStart, ReviewFlow, ReviewQueue, startUnit, t
 import { gradeMove, type Grade } from '../core/grading'
 import { Attempt, dueCards, type AttemptState } from '../core/learning'
 import { learnedChapters, nextUnit, passedCount } from '../core/progress'
-import { numbered, sentences } from '../core/texts'
+import { numbered, sentences, sideName } from '../core/texts'
 import type { App, Screen } from './app'
 import { ANIMATION_S, Board, type BoardView, type Mark } from './board'
 import { button, h, sleep } from './dom'
 import { chapterProgress, explanation, header, nodeExplanation } from './parts'
 
-const FAST_MS = 260
+/** Pause, bevor Schwarz nach einem Sprung in die Stellung zieht. */
+const SETTLE_MS = 500
 const REPLY_MS = 600
 const PUNISH_MS = 700
 const LINE_END_MS = 1600
@@ -34,6 +35,8 @@ abstract class TrainingScreen implements Screen {
   protected closed = false
   private lastMove: { from: string; to: string } | null = null
   private wake: (() => void) | null = null
+  /** Die nächste Stellung erscheint sofort, statt dass die Figuren dorthin gleiten. */
+  private jump = true
 
   constructor(
     protected readonly app: App,
@@ -84,7 +87,8 @@ abstract class TrainingScreen implements Screen {
   }
 
   protected showBoard(view: Omit<BoardView, 'fen'> & { fen?: string } = {}): void {
-    this.board.show({ fen: this.flow.fen, lastMove: this.lastMove, ...view })
+    this.board.show({ fen: this.flow.fen, lastMove: this.lastMove, instant: this.jump, ...view })
+    this.jump = false
   }
 
   /** Speichert den Stand. Wird nach jedem Zug und jedem Ergebnis aufgerufen. */
@@ -121,6 +125,7 @@ abstract class TrainingScreen implements Screen {
 
   protected resetBoard(): void {
     this.lastMove = null
+    this.jump = true
   }
 
   /** Setzt nach einem Neuladen den letzten Zug wieder als markiert. */
@@ -145,11 +150,19 @@ abstract class TrainingScreen implements Screen {
       }
       if (step.kind === 'teach') return this.teach(step)
       if (step.kind === 'ask') return this.ask(step)
-      this.showBoard()
       if (step.fast) {
-        this.setStatus({ text: 'Weg zur Stellung …' })
+        // Bekannte Züge laufen nicht vor. Es geht direkt in die Stellung, um die es geht.
+        this.playOnBoard(step.san)
+        this.flow.advance()
+        this.jump = true
+        continue
+      }
+      const settle = this.jump
+      this.showBoard()
+      if (settle) {
+        this.setStatus({ text: `${sideName(this.app.index.course.side === 'white' ? 'black' : 'white')} ist dran` })
         this.setActions()
-        await sleep(FAST_MS)
+        await sleep(SETTLE_MS)
       }
       if (this.closed) return
       this.playOnBoard(step.san)

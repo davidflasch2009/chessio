@@ -143,3 +143,20 @@ test('„Selbst weiter“: Ein Tipp aufs Brett reicht', async ({ page }) => {
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
   await waitFor(page, unit.moves, 2)
 })
+
+test('Bekannte Züge laufen nicht vor, es geht direkt in die Stellung', async ({ page }) => {
+  // Merkt sich jede Stellung, die das Brett zeigt.
+  await page.addInitScript(() => {
+    const seen: string[] = []
+    Object.assign(window, { seen })
+    new MutationObserver(() => {
+      const fen = document.querySelector<HTMLElement>('.board')?.dataset.fen
+      if (fen && seen.at(-1) !== fen) seen.push(fen)
+    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-fen'] })
+  })
+  const path = unit.moves.slice(0, 12)
+  await open(page, `#/ueben/${chapter.id}/${encodeURIComponent(posKey(fenAt(path, 12)))}/${encodeURIComponent('#/')}`)
+  await waitFor(page, path, 12)
+  await expect(status(page)).toContainText('Du bist dran')
+  expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([fenAt(path, 12)])
+})

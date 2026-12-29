@@ -15,6 +15,8 @@ const SYMBOL: Partial<Record<Mark, string>> = { green: '✓', blue: '★', red: 
 export interface BoardView {
   fen: string
   lastMove?: { from: string; to: string } | null
+  /** Stellung sofort zeigen, ohne dass Figuren gleiten. */
+  instant?: boolean
   arrows?: { arrow: Arrow; bad?: boolean }[]
   marks?: { square: string; mark: Mark }[]
   /** Ist gesetzt, darf gezogen werden. Bei `only` geht jeder andere Zug zurück und `onOther` wird aufgerufen. */
@@ -72,6 +74,9 @@ export class Board {
     const turn = chess.turn() === 'w' ? 'white' : 'black'
     const custom = new Map<Key, string>()
     for (const { square, mark } of view.marks ?? []) custom.set(square as Key, `mark-${mark}`)
+    const { animation } = this.api.state
+    const animated = animation.enabled
+    if (view.instant) animation.enabled = false
     this.api.set({
       fen: view.fen,
       turnColor: turn,
@@ -86,6 +91,7 @@ export class Board {
           }
         : { color: undefined as never, dests: new Map() },
     })
+    animation.enabled = animated
     if (!view.lastMove) this.api.state.lastMove = undefined as never
     this.api.selectSquare(null)
     const shapes: DrawShape[] = (view.arrows ?? []).map(({ arrow, bad }) => ({
